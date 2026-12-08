@@ -64,6 +64,12 @@ already own to spec; it does not add new requirements beyond the task body.
 
   If `{git_commit_safe_path}` is missing/empty, STOP and report BLOCKED — the controller failed to inject the commit helper; do not hand-roll a commit (you would race other implementers on the shared index).
 
+- Write and edit files with your file tools, not through the shell. An unquoted
+  heredoc, `echo`, `printf` and `sed` can drop or rewrite backslashes and `\n`
+  without any error, which breaks regexes, escape sequences and Windows paths in
+  the file you wrote. If you must write from the shell, quote the heredoc
+  delimiter (`<<'EOF'`), then read the file back and check every backslash.
+
 ## Named tests
 
 If the Task spec above lists `Named tests:`, each entry is `<file> :: <case>`. For each entry:

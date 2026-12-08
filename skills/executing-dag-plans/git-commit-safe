@@ -45,9 +45,24 @@ while ! mkdir "$lock" 2>/dev/null; do
 done
 trap 'rmdir "$lock" 2>/dev/null || true' EXIT INT TERM
 
-# git add -- "$@" is required before --only: git commit --only rejects untracked/new
+# Stage each named path before --only: git commit --only rejects untracked/new
 # files. Explicit paths only — no bundling reintroduced.
-git add -- "$@"
+#
+# A path may also be a deletion. `git add -A` stages one made in the working tree
+# only. A path already removed with `git rm` (or the old side of a `git mv`) is in
+# neither the working tree nor the index, so `git add` would fail on it; its
+# deletion is already staged, so it is skipped here and committed by --only. A
+# path that is in none of the working tree, the index and HEAD is a typo: fail.
+for p in "$@"; do
+  if [ -e "$p" ] || [ -L "$p" ] || git ls-files --error-unmatch -- "$p" >/dev/null 2>&1; then
+    git add -A -- "$p"
+  elif git cat-file -e "HEAD:$p" 2>/dev/null; then
+    : # deletion already staged
+  else
+    echo "git-commit-safe: $p is not in the working tree, the index or HEAD" >&2
+    exit 1
+  fi
+done
 
 # Commit ONLY the named paths. --only takes the working-tree content of exactly
 # these paths, ignoring any other staged content (no bundling). -m precedes --.
