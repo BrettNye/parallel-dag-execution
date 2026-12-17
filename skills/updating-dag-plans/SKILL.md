@@ -1,6 +1,6 @@
 ---
 name: updating-dag-plans
-description: Use to mutate a DAG plan mid-flight — add tasks, remove tasks, modify task bodies or `files:` scope, or rewire `depends_on:` edges. Operates only on `pending` and `ready` tasks; refuses to touch `running`, `done`, `failed`, or `skipped` history. Pairs with `writing-dag-plans` (same validation rules) and `executing-dag-plans` (which reads fresh state on every tick, so updates between ticks are safe).
+description: Use to mutate a DAG plan mid-flight — add tasks, remove tasks, modify task bodies or `files:` scope, or rewire `depends_on:` edges. Operates only on `pending` and `ready` tasks; refuses to touch `running`, `done`, `failed`, or `skipped` history, except to widen the `files:` of a checkpoint whose wave cut was refused. Pairs with `writing-dag-plans` (same validation rules) and `executing-dag-plans` (which reads fresh state on every tick, so updates between ticks are safe).
 ---
 
 # Updating DAG Plans
@@ -17,7 +17,7 @@ Mutate an in-flight or partially-executed DAG plan without breaking resumability
 ## When NOT to use
 
 - The plan hasn't been executed yet — just edit with `writing-dag-plans` (same validation, simpler entry point).
-- You want to mutate `running` / `done` / `failed` / `skipped` tasks. **You can't.** History is immutable. Re-plan from scratch if the existing run produced incoherent state.
+- You want to mutate `running` / `done` / `failed` / `skipped` tasks. **You can't.** History is immutable. (The one exception: adding paths to the `files:` of a checkpoint whose cut was refused, §Plans with checkpoint waves.) Re-plan from scratch if the existing run produced incoherent state.
 
 ## Required reading
 
@@ -60,7 +60,7 @@ No operation changes a task's `review_rounds:` field. It counts the task's fix r
 
 A task's `tests:` list may be edited on `pending` and `ready` tasks like any other field; `plan-state check` validates the result (rule 16). No operation writes or changes a task's `base_sha:` field. `plan-state set ... running` records it the first time a task runs, and `verify-tests` treats everything after that commit as the task's change; editing it would let a task's named tests be checked against the wrong starting point, the same reason `review_rounds:` is left alone.
 
-> **Why `ready` is mutable for tier hints:** Unlike `files:` (mutable only on `pending`, because a `ready` task queues for the next tick and a file-scope change could conflict with a running sibling), tier hints don't interact with the parallelism contract — mutating a `ready` task's tier between ticks is safe; the next tick reads fresh state and dispatches at the new resolved tier.
+> **Why `ready` is mutable for tier hints:** Unlike `files:` (mutable only on `pending`, apart from a refused checkpoint in §Plans with checkpoint waves, because a `ready` task queues for the next tick and a file-scope change could conflict with a running sibling), tier hints don't interact with the parallelism contract — mutating a `ready` task's tier between ticks is safe; the next tick reads fresh state and dispatches at the new resolved tier.
 
 > **Why `ready` is mutable for `review_mode`:** `ready` is mutable for `review_mode` for the same reason as tier hints — it doesn't interact with the parallelism contract; the next tick reads fresh state and dispatches the resolved review mode. `running`/`done`/`failed`/`skipped` remain immutable.
 
