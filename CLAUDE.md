@@ -7,6 +7,7 @@ A Claude Code plugin: skills, agents and commands that write, audit and execute 
 - The helper scripts (`skills/writing-dag-plans/plan-state`,
   `skills/executing-dag-plans/git-commit-safe`,
   `skills/executing-dag-plans/verify-tests`,
+  `skills/executing-dag-plans/wave-cut`,
   `skills/auditing-artifacts/resolve-declared-paths`,
   `skills/auditing-artifacts/audit-stats`) are POSIX sh and awk. They must run under
   dash as well as bash, and under gawk, mawk and busybox awk: no bash-only syntax, no
