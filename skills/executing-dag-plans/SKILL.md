@@ -42,7 +42,7 @@ The bookkeeping is done by `plan-state`, a script at `skills/writing-dag-plans/p
 
    Also locate charter material once, before the first tick — root and nested `CLAUDE.md`/`AGENTS.md`, and `.claude/audit-charter.md` if present — and run `../auditing-artifacts/resolve-declared-paths <plan> <repo-root> <charter...>` for its charter citation table; only the citation table is consumed here, because an executor's plan describes files that do not exist yet by design, so the declared-paths table carries no signal on this side. Substitute the located charter sections into every dispatch's `{charter_sections_for_role}` placeholder, and the resulting table into `{charter_citation_table}` (see the four prompt templates). If the helper cannot run, substitute `citation pre-pass did not run` into `{charter_citation_table}` rather than rendering it empty — an empty table would present possibly-stale charter prose as verified, the exact hazard the freshness mechanism exists to remove.
 5. Continue per-task review chains (one per running task — they progress in parallel across the DAG).
-6. As tasks reach terminal states, record them with `plan-state set <plan> <id> done` or `... failed`. Each `set` writes the status and redraws the mermaid block; `failed` also marks the downstream tasks `skipped` and prints their ids.
+6. As tasks reach terminal states, record them with `plan-state set <plan> <id> done` or `... failed`. Each `set` writes the status and redraws the mermaid block; `failed` also marks the downstream tasks `skipped` and prints their ids. A checkpoint task (`checkpoint: true`) that passes review is the one exception: it is marked `done` by `wave-cut cut`, not by `set` (see Checkpoint waves).
 7. **Advance, don't stop.** Process every result that has arrived (status handling, the next review stage, status persistence). If that made tasks ready, run the next tick in the same turn. End the turn only to wait for running subagents, and print `plan-state tree <plan>` when you do. The run ends when the `ready` set is empty and nothing is `running` (see Failure handling); then print the final report. Do not end a turn to ask whether to continue. The user can interrupt at any time, and an `/update` made between ticks is read by the next tick's step 1.
 
    If the harness runs subagents in the foreground (each Agent call blocks until it returns), dispatch all ready tasks in one message, handle the results when they return, and start the next tick in the same turn.
@@ -120,6 +120,31 @@ When a task is marked `failed` (after auto-retry):
 
 The semantic is `make -k --keep-going`: extract maximum useful work from the DAG before halting.
 
+## Checkpoint waves
+
+Only for a plan whose tasks carry `wave:` (`../writing-dag-plans/plan-format.md` §Checkpoint waves). Everything else in this skill is unchanged, and a plan without waves gets none of the steps below: no extra commits, no branches.
+
+**At a checkpoint.** When a checkpoint task's review passes (both verdicts APPROVED and `verify-tests` exit 0), run `sh <plugin root>/skills/executing-dag-plans/wave-cut cut <plan> <id>` instead of `plan-state set ... done`. It:
+1. runs the clean-cut check: since the previous cut, the plan branch's own commits touch only the wave's `files:`, the plan file and its audit folder;
+2. marks the task `done` and commits the plan file; that commit is the cut;
+3. creates the wave branch at the cut (`wave_branch:` with `{n}` set to the wave, default `<current branch>-wave-{n}`);
+4. records `cut_sha:` on the task and commits that.
+
+Its exit status:
+- exit 0: print its lines, including any `warning:` lines about tasks added after gate 2 that have not had their scoped audit. A warning does not stop the run, because an unattended run has nobody to ask. Then carry on with the next wave, whose roots are now ready. If it printed `pause_at_checkpoint is set`, end the run here with the final report instead; a later `/execute` resumes.
+- exit 1: the wave touched files outside its declared `files:`. The task stays `running`. Halt the run and show the lines: the plan is wrong about its own scope, and a person decides whether to widen `files:` through `updating-dag-plans` or to move the change out of the wave.
+- exit 2: halt and show the output. A check that could not run is never treated as clean.
+
+**Where the plugin stops.** The cut and the wave branch are the hand-over. Opening, queueing, reviewing and merging the wave's merge request belong to the host repo's own process and forge; this plugin does none of it. Print the branch name and the cut sha so that process can take it from there.
+
+**Merging a wave branch back.** Review fixes land on the wave branch. When the user asks to bring them into the plan branch:
+- merge with `git merge --no-ff <wave-branch>`, so the plan branch's first-parent history keeps the merge as one commit;
+- only between ticks, with no task `running`. Continuous dispatch rarely leaves such a moment, so stop dispatching new tasks until running ones finish, merge, then resume;
+- never while that wave's gate re-run is failing or unfinished.
+After a merge-back, or a merge of the target branch, the checkpoint gate's base moves to the newest target-branch commit on the plan branch. The clean-cut check still starts from the previous cut, and it counts only what the merge itself edited (conflict resolutions), not what it brought in.
+
+**On resume.** Before the first tick, run `wave-cut cut` for every checkpoint task that is `done` and has no `cut_sha:`. It finds a cut already made (the branch, or the commit that marked the task `done`) and never cuts twice; a branch of that name pointing anywhere else halts with exit 2.
+
 ## Visualization
 
 Per the shared visualization contract (see `../writing-dag-plans/plan-format.md` §Mermaid block specification and §ASCII tree rendering):
@@ -135,6 +160,7 @@ Because all task statuses live in the plan file's frontmatter, re-invoking `/par
 - `ready` tasks dispatch on the next tick.
 - `running` tasks — if the controller was killed mid-tick, the implementer subagent's work was lost. Reset these to `ready` on resume (`plan-state set <plan> <id> ready`) so they re-dispatch. (The implementer commits per task, so partial work survives in git history; the rerun picks up from the last commit.) Then run `plan-state preflight` (see Pre-flight check) before the first dispatch.
 - `done` / `failed` / `skipped` are immutable — never re-run.
+- In a plan with checkpoint waves, a `done` checkpoint task with no `cut_sha:` gets `wave-cut cut` before the first tick (see Checkpoint waves).
 
 ## Hard rules
 

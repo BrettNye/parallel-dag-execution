@@ -252,6 +252,31 @@ permeate test fixtures. Pre-DAG grep kills the entire failure mode.
 
 12. **Hand off** to `executing-dag-plans` (don't invoke it automatically — the user should review the plan first).
 
+## Checkpoint waves (opt-in)
+
+A plan runs on one branch and ships as one merge request, so review can't start until every task is done. Checkpoint waves cut one plan, under one gate 2, into 2 to 4 merge requests while it runs. Format, fields and rule 18 are in `plan-format.md` §Checkpoint waves. Leave it off unless the plan clearly benefits: two trial plans showed the mechanics hold (no unclean cuts, at most one merge-back conflict, one gate 2 each), but they did not show faster delivery, and every checkpoint costs a full gate run.
+
+**When to use it.** Plans of 20 or more tasks where wave 1 can be in review while wave 2 still runs. Not for splitting a program into several plans; charters already do that.
+
+**Watch for:** an early task that changes behaviour before its consumer lands in a later wave. The dependency graph won't catch it, because the consumer depends on the producer, not the other way round: wave 1 then merges a behaviour change with nothing using it, or with an old caller it breaks. Keep such a producer in the same wave as its consumer, or make wave 1 leave the old behaviour in place.
+
+**How to assign tasks to waves.**
+1. Draw the whole graph first, as for any plan.
+2. Choose the cut points: a wave must build, pass its tests and leave the target branch working on its own.
+3. Give every task `wave: N`. Add one checkpoint task per wave but the last (`checkpoint: true`) and one final gate task (`final_gate: true`) in the last wave. Set `target_branch:` in the frontmatter.
+4. Give every task that waits longer than its dependencies require a `wave_reason:` (rule 18e). Every root of a later wave is one.
+5. Run `sh ./plan-state waves <draft>`. It writes the barrier edges into `depends_on:`. Then run `check` as in step 6.
+
+**A checkpoint task's body.** It runs the wave's gate and writes only its own record (its `files:` is that record, for example `docs/gates/wave-1.md`). Its acceptance criteria carry these rules, because its implementer and reviewers see only the task text:
+- Compare named failures at the wave's tip against the base, not just exit codes. A suite that failed before and still fails with the same names is not a new failure. A new name failing is.
+- Cover every project the wave affects, not only those it edited: anything that builds against, imports or tests the changed files.
+- The first base is the previous cut (`wave_base` for wave 1). Once a merge-back or a target-branch merge lands on the plan branch, the base becomes the newest target-branch commit on the plan branch, with the base results rebuilt there. The clean-cut check still starts from the previous cut.
+- A long gate runs detached (in the background) and can be resumed: it writes its progress to its record, so a restarted task carries on and does not start again.
+- When the wave's merge request is opened and the target branch hasn't moved since the gate ran, the gate is not run again.
+- Review fixes count only when the gate's own evidence at the final head accepts them. A note that just points to CI doesn't.
+
+Tasks added after gate 2 get a scoped audit (`auditing-artifacts` §Scoped audit of added tasks).
+
 ## Hard rules
 
 - Every task MUST have `id`, `depends_on`, `files`, `status: pending`.

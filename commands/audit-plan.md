@@ -26,6 +26,10 @@ choose.
 Pass `--full` through if present, to force a whole-artifact re-audit instead of a
 diff-scoped one.
 
+With `--scope added`, run the scoped audit of tasks added after gate 2 instead
+(`auditing-artifacts` §Scoped audit of added tasks): only the tasks marked
+`added_after_audit: true` and the edges they change, in a plan with checkpoint waves.
+
 Do not fix the findings as part of this command, and do not mutate any task that
 is `running`, `done`, `failed`, or `skipped` — plan history is immutable. Report
 the verdict, record the audit in the plan, and let the author decide.

@@ -131,6 +131,17 @@ A task's `tests:` list may be edited on `pending` and `ready` tasks like any oth
   be `pending`; it only needs to exist and define the member. If no task defines
   it, add the producer (a new `pending` task) rather than the consumer alone.
 
+## Plans with checkpoint waves
+
+Only for a plan whose tasks carry `wave:` (`../writing-dag-plans/plan-format.md` §Checkpoint waves). For any other plan, nothing below applies.
+
+- **A task added after gate 2** gets `added_after_audit: true` in its YAML block, and a `wave:`. Once the plan has an audit record, any added task counts; in practice that is any add once execution has started. The field marks it for the scoped audit (`auditing-artifacts` §Scoped audit of added tasks), which changes it to `audited`.
+- **It must reach its wave's gate** (rule 18d): give it a dependant on the path to its wave's checkpoint or final gate. Running `sh ../writing-dag-plans/plan-state waves <copy>` after the edit adds the missing barrier edges. It refuses (exit 2) when the edge would go on a task that is not `pending` or `ready`, for example a checkpoint already `done`: that wave has been cut, so add the task to a later wave instead.
+- **A task that waits longer than its dependencies require** needs a `wave_reason:` (rule 18e).
+- Never edit `cut_sha:` or `wave_base:`. They record what the executor has already done, like `base_sha:`.
+
+`plan-state check` on the copy (step 5) runs rule 18 with the rest, so a violation refuses the update.
+
 ## Example refusals
 
 ```
