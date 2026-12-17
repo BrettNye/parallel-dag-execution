@@ -46,20 +46,22 @@ info() {
 }
 field() { sed -n "s/^$1 //p" "$tmp/info" | head -n 1; }
 
-# The clean-cut check. Prints the offending lines; returns 0 clean, 1 dirty, exits 2 on any failure.
+# The clean-cut check over prev..<end> (default HEAD). Prints the offending lines; returns
+# 0 clean, 1 dirty, exits 2 on any failure.
 run_check() {
+  end=${1:-HEAD}
   info
   wave=$(field wave); prev=$(field prev)
   [ -n "$wave" ] || die "waveinfo gave no wave for $gid"
   [ -n "$prev" ] && [ "$prev" != "-" ] || die "no previous cut for wave $wave (wave_base, or cut_sha on the previous checkpoint)"
   g rev-parse --verify --quiet "$prev^{commit}" > /dev/null || die "previous cut $prev is not a commit in this repository"
-  g merge-base --is-ancestor "$prev" HEAD || die "previous cut $prev is not an ancestor of HEAD"
+  g merge-base --is-ancestor "$prev" "$end" || die "previous cut $prev is not an ancestor of $end"
   # --remerge-diff arrived in git 2.36; without it a merge's own edits cannot be told apart.
   g show --remerge-diff --no-renames --format= --name-only HEAD > /dev/null 2>&1 || die "git has no --remerge-diff (git 2.36 or later is needed)"
 
   sed -n 's/^file //p' "$tmp/info" > "$tmp/allowed"
   printf '%s\n' "$relplan" >> "$tmp/allowed"
-  g rev-list --first-parent "$prev..HEAD" > "$tmp/commits" || die "git rev-list failed"
+  g rev-list --first-parent "$prev..$end" > "$tmp/commits" || die "git rev-list failed"
 
   : > "$tmp/bad"; n=0
   while IFS= read -r c; do
@@ -102,7 +104,9 @@ info
 kind=$(field kind); st=$(field status); wave=$(field wave); cut=$(field cut)
 [ "$kind" = checkpoint ] || die "$gid is the final gate: the plan branch itself carries the last wave"
 
+checked=""
 if [ "$st" = running ]; then
+  checked=1
   run_check || { echo "wave-cut: not cut: wave $wave has commits outside its files" >&2; exit 1; }
   sh "$PS" set "$abspl" "$gid" done > /dev/null || die "plan-state set $gid done failed"
   st=done
@@ -116,6 +120,7 @@ fi
 
 # Done in the working tree but not yet committed: this commit is the cut.
 if [ "$(status_at HEAD)" != done ]; then
+  checked=1
   run_check > /dev/null || { echo "wave-cut: not cut: wave $wave has commits outside its files" >&2; exit 1; }
   commit_plan "chore(plan): $gid done, cut wave $wave"
 fi
@@ -129,6 +134,11 @@ while IFS= read -r c; do
   if [ "$(status_at "$c^")" != done ]; then sha=$c; break; fi
 done < "$tmp/touch"
 [ -n "$sha" ] || die "cannot find the commit that marked $gid done"
+# A cut found already committed (by a resume, or by hand) has not been checked in this run.
+# Check the commits it closes, so a cut is never made without the check.
+if [ -z "$checked" ]; then
+  run_check "$sha" || { echo "wave-cut: not cut: wave $wave has commits outside its files" >&2; exit 1; }
+fi
 
 tmpl=$(field branch)
 cur=$(g symbolic-ref --quiet --short HEAD) || die "HEAD is detached; the wave branch is named from the plan branch"

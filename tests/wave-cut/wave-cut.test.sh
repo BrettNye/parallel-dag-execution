@@ -259,6 +259,31 @@ out="$(wc_ cut "$P" cp-1 2>&1)"; rc=$?
 chk "a branch elsewhere exits 2" "$rc" "2"; has "a branch elsewhere is not cut again" "$out" "not cutting again"
 chk "the other branch is untouched" "$(git -C "$R" rev-parse plan-wave-1)" "$(git -C "$R" rev-parse main)"
 
+echo "== cut: a cut already committed is still checked"
+mkrepo "$tmp/r13"  # done committed by hand, with a stray commit before it
+echo x > "$R/stray.sh"; git -C "$R" add stray.sh && git -C "$R" commit -q -m stray
+ps set "$P" cp-1 done >/dev/null; git -C "$R" commit -q -am "chore(plan): cp-1 done"
+out="$(wc_ cut "$P" cp-1 2>&1)"; rc=$?
+chk "committed done over a stray commit exits 1" "$rc" "1"
+has "committed done names the stray file" "$out" "touches stray.sh, outside wave 1"
+chk "committed done over a stray commit makes no branch" "$(git -C "$R" branch --list plan-wave-1)" ""
+chk "committed done over a stray commit records no cut_sha" "$(rg -c '^cut_sha:' "$P")" ""
+
+echo "== cut: widening the checkpoint's files: clears a refused cut"
+sed -i 's|^files: \[docs/gate-1.md\]$|files: [docs/gate-1.md, stray.sh]|' "$P"
+git -C "$R" commit -q -am "chore(plan): cp-1 files: take stray.sh"
+out="$(wc_ cut "$P" cp-1)"; rc=$?
+chk "widened done checkpoint cuts" "$rc" "0"
+mkrepo "$tmp/r14"  # refused while running, then widened
+echo x > "$R/stray.sh"; git -C "$R" add stray.sh && git -C "$R" commit -q -m stray
+out="$(wc_ cut "$P" cp-1 2>&1)"; rc=$?
+chk "running checkpoint over a stray commit exits 1" "$rc" "1"
+sed -i 's|^files: \[docs/gate-1.md\]$|files: [docs/gate-1.md, stray.sh]|' "$P"
+chk "the widened plan still checks" "$(ps check "$P" >/dev/null 2>&1; echo $?)" "0"
+out="$(wc_ cut "$P" cp-1)"; rc=$?
+chk "widened running checkpoint cuts" "$rc" "0"
+has "widened running checkpoint names the branch" "$out" "on branch plan-wave-1"
+
 echo "== cut: wave_branch template and pause"
 mkrepo "$tmp/r12"
 sed -i 's/^target_branch: main$/target_branch: main\nwave_branch: review\/demo-{n}\npause_at_checkpoint: true/' "$P"
