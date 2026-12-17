@@ -132,7 +132,7 @@ Only for a plan whose tasks carry `wave:` (`../writing-dag-plans/plan-format.md`
 
 Its exit status:
 - exit 0: print its lines, including any `warning:` lines about tasks added after gate 2 that have not had their scoped audit. A warning does not stop the run, because an unattended run has nobody to ask. Then carry on with the next wave, whose roots are now ready. If it printed `pause_at_checkpoint is set`, end the run here with the final report instead; a later `/execute` resumes.
-- exit 1: the wave touched files outside its declared `files:`. The task stays `running`. Halt the run and show the lines: the plan is wrong about its own scope, and a person decides whether to widen `files:` through `updating-dag-plans` or to move the change out of the wave.
+- exit 1: the wave's commits since the previous cut touch files outside its declared `files:`. The checkpoint keeps its status (`running`, or `done` when the cut was already committed) and no branch is made. Halt the run and show the lines: the plan is wrong about its own scope. A revert does not clear it, because the check reads every commit, the revert included. The way out is to add the named paths to the checkpoint's own `files:` through `updating-dag-plans` (its §Plans with checkpoint waves allows exactly this edit), so they ship in this wave's merge request; the next `/execute` runs the cut again. Rewriting the plan branch's history instead is the user's call, never the executor's.
 - exit 2: halt and show the output. A check that could not run is never treated as clean.
 
 **Where the plugin stops.** The cut and the wave branch are the hand-over. Opening, queueing, reviewing and merging the wave's merge request belong to the host repo's own process and forge; this plugin does none of it. Print the branch name and the cut sha so that process can take it from there.
@@ -143,7 +143,7 @@ Its exit status:
 - never while that wave's gate re-run is failing or unfinished.
 After a merge-back, or a merge of the target branch, the checkpoint gate's base moves to the newest target-branch commit on the plan branch. The clean-cut check still starts from the previous cut, and it counts only what the merge itself edited (conflict resolutions), not what it brought in.
 
-**On resume.** Before the first tick, run `wave-cut cut` for every checkpoint task that is `done` and has no `cut_sha:`. It finds a cut already made (the branch, or the commit that marked the task `done`) and never cuts twice; a branch of that name pointing anywhere else halts with exit 2.
+**On resume.** Before the first tick, run `wave-cut cut` for every checkpoint task that is `done` and has no `cut_sha:`. It finds a cut already made (the branch, or the commit that marked the task `done`), runs the clean-cut check on the commits that cut closes, and never cuts twice; a branch of that name pointing anywhere else halts with exit 2.
 
 ## Visualization
 

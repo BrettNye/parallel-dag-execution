@@ -33,7 +33,7 @@ Mutable: status in { pending, ready }
 Immutable: status in { running, done, failed, skipped }
 ```
 
-Updating a task in any of the four immutable statuses is **refused** — the skill explains why and exits without mutating the plan file. The reasoning:
+Updating a task in any of the four immutable statuses is **refused** (one narrow exception, for a checkpoint whose cut was refused: §Plans with checkpoint waves) — the skill explains why and exits without mutating the plan file. The reasoning:
 
 - `running`: an implementer is mid-task. Changing its spec under it produces undefined behavior.
 - `done`: the work shipped. Editing the spec retroactively desynchronizes plan from reality.
@@ -118,7 +118,7 @@ A task's `tests:` list may be edited on `pending` and `ready` tasks like any oth
 
 ## Hard rules
 
-- NEVER mutate `running` / `done` / `failed` / `skipped` tasks. Refuse with a clear error.
+- NEVER mutate `running` / `done` / `failed` / `skipped` tasks. Refuse with a clear error. The one exception is widening a refused checkpoint's `files:` (§Plans with checkpoint waves).
 - NEVER add a `depends_on:` edge that creates a cycle.
 - NEVER let two tasks share an entry in `files:` without a `depends_on:` path between them.
 - Persist the new plan only if all validations pass. Partial writes are forbidden — if any rule fails after mutation, refuse and leave the file untouched.
@@ -138,6 +138,7 @@ Only for a plan whose tasks carry `wave:` (`../writing-dag-plans/plan-format.md`
 - **A task added after gate 2** gets `added_after_audit: true` in its YAML block, and a `wave:`. Once the plan has an audit record, any added task counts; in practice that is any add once execution has started. The field marks it for the scoped audit (`auditing-artifacts` §Scoped audit of added tasks), which changes it to `audited`.
 - **It must reach its wave's gate** (rule 18d): give it a dependant on the path to its wave's checkpoint or final gate. Running `sh ../writing-dag-plans/plan-state waves <copy>` after the edit adds the missing barrier edges. It refuses (exit 2) when the edge would go on a task that is not `pending` or `ready`, for example a checkpoint already `done`: that wave has been cut, so add the task to a later wave instead.
 - **A task that waits longer than its dependencies require** needs a `wave_reason:` (rule 18e).
+- **A checkpoint whose cut was refused** (`wave-cut cut` exit 1) may have the paths it named added to its own `files:`, while it is `running`, or `done` with no `cut_sha:`. It is the one edit allowed on a task in an immutable status, and only this one: add paths, change nothing else. It is safe because the checkpoint's implementer has finished (the cut runs after its review passes), and every task in its wave is upstream of it, so a new path makes no file-scope conflict within the wave; a later-wave task holding the same path is downstream of it. Without it the run cannot go on: the check reads every commit since the previous cut, so a revert does not clear it.
 - Never edit `cut_sha:` or `wave_base:`. They record what the executor has already done, like `base_sha:`.
 
 `plan-state check` on the copy (step 5) runs rule 18 with the rest, so a violation refuses the update.
