@@ -139,6 +139,7 @@ Only for a plan whose tasks carry `wave:` (`../writing-dag-plans/plan-format.md`
 - **It must reach its wave's gate** (rule 18d): give it a dependant on the path to its wave's checkpoint or final gate. Running `sh ../writing-dag-plans/plan-state waves <copy>` after the edit adds the missing barrier edges. It refuses (exit 2) when the edge would go on a task that is not `pending` or `ready`, for example a checkpoint already `done`: that wave has been cut, so add the task to a later wave instead.
 - **A task that waits longer than its dependencies require** needs a `wave_reason:` (rule 18e).
 - **A checkpoint whose cut was refused** (`wave-cut cut` exit 1) may have the paths it named added to its own `files:`, while it is `running`, or `done` with no `cut_sha:`. It is the one edit allowed on a task in an immutable status, and only this one: add paths, change nothing else. It is safe because the checkpoint's implementer has finished (the cut runs after its review passes), and every task in its wave is upstream of it, so a new path makes no file-scope conflict within the wave; a later-wave task holding the same path is downstream of it. Without it the run cannot go on: the check reads every commit since the previous cut, so a revert does not clear it.
+- **Undoing work from a wave already merged** to the target branch is its own small merge request on the target, opened by the host's process, not a revert task added to a later wave. A later wave's merge request lands as new work: a reviewer reads the revert mixed in with unrelated changes, and anything the host keeps about reverts on the target (a record of what was rolled back, a rule that lowers trust in an area after a revert) never sees it, because it arrives inside a merge or a squash titled for the wave. A revert task is still right for work in a wave not yet merged: its rollback ships in the same merge request as the work.
 - Never edit `cut_sha:` or `wave_base:`. They record what the executor has already done, like `base_sha:`.
 
 `plan-state check` on the copy (step 5) runs rule 18 with the rest, so a violation refuses the update.
@@ -159,6 +160,8 @@ Only for a plan whose tasks carry `wave:` (`../writing-dag-plans/plan-format.md`
 ✗ Refused: Cannot remove task-1 (status: done)
    This task already shipped. To remove its work from the codebase,
    author a new revert task; do not edit the historical plan.
+   (If its wave is already merged, roll it back on the target in its
+   own merge request instead: see §Plans with checkpoint waves.)
 
 ✗ Refused: Cannot modify task-3.model_hint (status: running)
    An implementer subagent is currently executing this task at its
