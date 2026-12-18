@@ -1,0 +1,161 @@
+#!/usr/bin/env sh
+# wave-cut — the clean-cut check and the cut for a plan with checkpoint waves.
+# Usage:
+#   wave-cut check <plan> <gate-id>   are the plan branch's own commits since the previous cut
+#                                     inside the wave's files:, the plan file and its audit folder?
+#   wave-cut cut   <plan> <gate-id>   check, mark the checkpoint done, commit (the cut), create the
+#                                     wave branch there, record cut_sha. Safe to run again.
+# Exit: 0 clean / cut made or already made, 1 a commit touches a file outside the wave,
+#       2 setup failure or refused (never reported as clean).
+#
+# Why first-parent history and not a tree diff: a diff from the previous cut also lists
+# everything a merge brought in from the target branch. Walking the plan branch's own
+# commits, and reading a merge only through --remerge-diff, counts what the merge itself
+# edited (conflict resolutions) and nothing it brought in.
+set -u
+
+here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd) || exit 2
+PS="$here/../writing-dag-plans/plan-state"
+COMMIT_SAFE="$here/git-commit-safe"
+
+die() { echo "wave-cut: $*" >&2; exit 2; }
+usage() { sed -n '3,/^#       2 /p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2; }
+
+[ "$#" -eq 3 ] || usage
+cmd="$1"; plan="$2"; gid="$3"
+case "$cmd" in check|cut) ;; *) usage ;; esac
+[ -f "$plan" ] && [ -r "$plan" ] || die "cannot read $plan"
+[ -r "$PS" ] || die "plan-state not found at $PS"
+
+pdir=$(CDPATH= cd -- "$(dirname -- "$plan")" && pwd) || die "cannot enter the plan's folder"
+root=$(git -C "$pdir" rev-parse --show-toplevel 2>/dev/null) || die "$plan is not in a git repository"
+prefix=$(git -C "$pdir" rev-parse --show-prefix 2>/dev/null) || die "cannot read the plan's path in the repository"
+base=$(basename -- "$plan")
+relplan="$prefix$base"
+abspl="$pdir/$base"
+auditdir="${prefix}.audit/$base/"
+
+tmp=$(mktemp -d) || die "cannot make a temporary folder"
+trap 'rm -rf "$tmp"' EXIT HUP INT TERM
+
+g() { git -C "$root" -c core.quotePath=false "$@"; }
+
+# waveinfo prints: wave, kind, status, prev, cut, branch, target, pause, file and unaudited lines.
+info() {
+  sh "$PS" waveinfo "$abspl" "$gid" > "$tmp/info" 2> "$tmp/info.err" || { cat "$tmp/info.err" >&2; die "plan-state waveinfo failed for $gid"; }
+}
+field() { sed -n "s/^$1 //p" "$tmp/info" | head -n 1; }
+
+# The clean-cut check over prev..<end> (default HEAD). Prints the offending lines; returns
+# 0 clean, 1 dirty, exits 2 on any failure.
+run_check() {
+  end=${1:-HEAD}
+  info
+  wave=$(field wave); prev=$(field prev)
+  [ -n "$wave" ] || die "waveinfo gave no wave for $gid"
+  [ -n "$prev" ] && [ "$prev" != "-" ] || die "no previous cut for wave $wave (wave_base, or cut_sha on the previous checkpoint)"
+  g rev-parse --verify --quiet "$prev^{commit}" > /dev/null || die "previous cut $prev is not a commit in this repository"
+  g merge-base --is-ancestor "$prev" "$end" || die "previous cut $prev is not an ancestor of $end"
+  # --remerge-diff arrived in git 2.36; without it a merge's own edits cannot be told apart.
+  g show --remerge-diff --no-renames --format= --name-only HEAD > /dev/null 2>&1 || die "git has no --remerge-diff (git 2.36 or later is needed)"
+
+  sed -n 's/^file //p' "$tmp/info" > "$tmp/allowed"
+  printf '%s\n' "$relplan" >> "$tmp/allowed"
+  g rev-list --first-parent "$prev..$end" > "$tmp/commits" || die "git rev-list failed"
+
+  : > "$tmp/bad"; n=0
+  while IFS= read -r c; do
+    [ -n "$c" ] || continue
+    n=$((n + 1))
+    g rev-list --parents -n 1 "$c" > "$tmp/parents" || die "cannot read the parents of $c"
+    np=$(awk '{ print NF - 1 }' "$tmp/parents")
+    if [ "$np" -gt 1 ]; then
+      g show --remerge-diff --no-renames --format= --name-only "$c" > "$tmp/names" || die "git show --remerge-diff failed on $c"
+    else
+      g diff-tree --no-commit-id --no-renames --name-only -r --root "$c" > "$tmp/names" || die "git diff-tree failed on $c"
+    fi
+    while IFS= read -r f; do
+      [ -n "$f" ] || continue
+      case "$f" in "$auditdir"*) continue ;; esac
+      grep -qxF -- "$f" "$tmp/allowed" && continue
+      short=$(printf '%s' "$c" | cut -c1-7)
+      echo "wave-cut: $short touches $f, outside wave $wave" >> "$tmp/bad"
+    done < "$tmp/names"
+  done < "$tmp/commits"
+
+  if [ -s "$tmp/bad" ]; then cat "$tmp/bad"; return 1; fi
+  echo "wave-cut: wave $wave clean: $n commits since $(printf '%s' "$prev" | cut -c1-7)"
+  return 0
+}
+
+status_at() {  # status_at <commit> -> the gate's status in the plan as committed there ("" if absent)
+  g show "$1:$relplan" > "$tmp/at.md" 2>/dev/null || { echo ""; return 0; }
+  sh "$PS" waveinfo "$tmp/at.md" "$gid" 2>/dev/null | sed -n 's/^status //p' | head -n 1
+}
+
+commit_plan() {  # commit_plan <message>: commit the plan file alone, through the shared commit lock
+  ( cd "$root" && sh "$COMMIT_SAFE" "$1" "$relplan" ) > "$tmp/commit.out" 2>&1 || { cat "$tmp/commit.out" >&2; die "commit of $relplan failed"; }
+}
+
+if [ "$cmd" = check ]; then run_check; exit $?; fi
+
+# ---- cut ----
+info
+kind=$(field kind); st=$(field status); wave=$(field wave); cut=$(field cut)
+[ "$kind" = checkpoint ] || die "$gid is the final gate: the plan branch itself carries the last wave"
+
+checked=""
+if [ "$st" = running ]; then
+  checked=1
+  run_check || { echo "wave-cut: not cut: wave $wave has commits outside its files" >&2; exit 1; }
+  sh "$PS" set "$abspl" "$gid" done > /dev/null || die "plan-state set $gid done failed"
+  st=done
+fi
+[ "$st" = done ] || die "$gid is $st; a cut needs it running (review passed) or done"
+
+# Recorded already: the cut was made. Never make another.
+if [ -n "$cut" ] && [ "$cut" != "-" ]; then
+  echo "wave-cut: wave $wave already cut at $cut"; exit 0
+fi
+
+# Done in the working tree but not yet committed: this commit is the cut.
+if [ "$(status_at HEAD)" != done ]; then
+  checked=1
+  run_check > /dev/null || { echo "wave-cut: not cut: wave $wave has commits outside its files" >&2; exit 1; }
+  commit_plan "chore(plan): $gid done, cut wave $wave"
+fi
+
+# Find the cut: the newest first-parent commit whose plan shows the gate done and whose
+# first parent does not.
+sha=""
+g rev-list --first-parent HEAD -- "$relplan" > "$tmp/touch" || die "git rev-list failed"
+while IFS= read -r c; do
+  [ "$(status_at "$c")" = done ] || continue
+  if [ "$(status_at "$c^")" != done ]; then sha=$c; break; fi
+done < "$tmp/touch"
+[ -n "$sha" ] || die "cannot find the commit that marked $gid done"
+# A cut found already committed (by a resume, or by hand) has not been checked in this run.
+# Check the commits it closes, so a cut is never made without the check.
+if [ -z "$checked" ]; then
+  run_check "$sha" || { echo "wave-cut: not cut: wave $wave has commits outside its files" >&2; exit 1; }
+fi
+
+tmpl=$(field branch)
+cur=$(g symbolic-ref --quiet --short HEAD) || die "HEAD is detached; the wave branch is named from the plan branch"
+[ -n "$tmpl" ] || tmpl="$cur-wave-{n}"
+name=$(printf '%s' "$tmpl" | sed "s/{n}/$wave/g")
+g check-ref-format --branch "$name" > /dev/null 2>&1 || die "wave branch name $name is not a valid branch name"
+
+if at=$(g rev-parse --verify --quiet "refs/heads/$name^{commit}"); then
+  [ "$at" = "$sha" ] || die "branch $name exists at $(printf '%s' "$at" | cut -c1-7), not at the cut $(printf '%s' "$sha" | cut -c1-7); not cutting again"
+else
+  g branch "$name" "$sha" || die "cannot create branch $name"
+fi
+
+sh "$PS" cut "$abspl" "$gid" "$sha" > /dev/null || die "plan-state cut failed"
+commit_plan "chore(plan): record wave $wave cut $(printf '%s' "$sha" | cut -c1-7)"
+
+echo "wave-cut: wave $wave cut at $sha on branch $name"
+sed -n 's/^unaudited /wave-cut: warning: added after gate 2 and not audited: /p' "$tmp/info"
+[ "$(field pause)" = true ] && echo "wave-cut: pause_at_checkpoint is set; end the run here"
+exit 0

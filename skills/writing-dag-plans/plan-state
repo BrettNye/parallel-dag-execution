@@ -10,7 +10,10 @@
 #   plan-state preflight <plan>            report path defects in unfinished tasks' text
 #   plan-state tests  <plan> <id>          print a task's named tests and test settings
 #   plan-state charter <charter>           check a superspec charter's children and contracts
-# Exit: 0 ok, 1 validation failure (check, charter), preflight error, or cap reached (round), 2 usage error or refused change.
+#   plan-state waves  <plan>               write the checkpoint-wave barrier edges into depends_on
+#   plan-state waveinfo <plan> <gate-id>   print what wave-cut needs about one wave's gate
+#   plan-state cut    <plan> <id> <sha>    record cut_sha on a done checkpoint task
+# Exit: 0 ok, 1 validation failure (check, charter, waves), preflight error, or cap reached (round), 2 usage error or refused change.
 #
 # Why a script: sorting the graph, computing the ready set, redrawing the
 # mermaid block and checking enum values each have exactly one right answer.
@@ -51,6 +54,7 @@ function yamlline(l,   k, v) {
   # A list item may sit at column 0 (valid YAML) once a list key has opened the list.
   if (match(l, /^[ \t]+-[ \t]*/) || (ylist != "" && match(l, /^-[ \t]+/))) {
     if (ylist == "tests") { raw = substr(l, RLENGTH + 1); sub(/[ \t\r]+$/, "", raw); nte[cur]++; traw[cur, nte[cur]] = raw; return }   # literal: no comment, no quotes
+    if (ylist == "depends_on") { dlast[cur] = FNR; dind[cur] = substr(l, 1, RLENGTH) }   # where plan-state waves appends
     if (ylist != "") addlist(ylist, stripc(substr(l, RLENGTH + 1)))
     return
   }
@@ -58,6 +62,7 @@ function yamlline(l,   k, v) {
     k = substr(l, 1, RLENGTH - 1); v = trim(stripc(substr(l, RLENGTH + 1))); ylist = ""
     has[cur, k] = 1
     if (k == "tests") { if (v != "") tline[cur] = 1; else ylist = "tests"; return }
+    if (k == "depends_on") dol[cur] = FNR
     if (k == "depends_on" || k == "files") { if (v == "") ylist = k; else inl(k, v); return }
     val[cur, k] = unq(v)
     if (k == "status") stl[cur] = FNR
@@ -170,6 +175,7 @@ function check(   t, k, i, j, f, a, b, v, list, owners, seen, own, hint, n) {
   if (("implementation" in fmset) && fm["implementation"] != "full")
     viol(14, "implementation is " fm["implementation"] \
       (fm["implementation"] == "contracts-only" ? " (removed after the D1 pilot; use full)" : ""))
+  if (iswave()) { wave = 1; r18bad = r18a(1) }
   if (cyclic) {
     list = ""; for (t = 1; t <= nt; t++) if (deg[t] > 0) list = list (list == "" ? "" : ", ") val[t, "id"]
     viol(2, "cycle among " list)
@@ -184,6 +190,116 @@ function check(   t, k, i, j, f, a, b, v, list, owners, seen, own, hint, n) {
       if (!((t, a) in anc) && !((a, t) in anc)) viol(4, val[a, "id"] " and " val[t, "id"] " both declare " f " with no depends_on path between them") }
     own[f] = own[f] " " t
   }
+  if (wave && !r18bad) r18rest()
+}
+
+# ---- checkpoint waves (rule 18). Nothing here runs for a plan without wave fields. ----
+function iswave(   t) { for (t = 1; t <= nt; t++) if (has[t, "wave"] || has[t, "checkpoint"] || has[t, "final_gate"]) return 1; return 0 }
+function isgate(t) { return val[t, "checkpoint"] == "true" || val[t, "final_gate"] == "true" }
+function hex(v) { return v ~ /^[0-9a-f]+$/ && length(v) >= 7 && length(v) <= 40 }
+function v18(say, msg) { if (say) viol("18a", msg); return 1 }
+# Rule 18a. Fills wv[t] (the wave of a task), K (the number of waves) and gid[w] (the gate of wave w).
+# Returns how many checks fail; prints them only when say is 1.
+function r18a(say,   t, k, v, n, w, ncp, nfg, cnt) {
+  n = 0; K = 0
+  for (t = 1; t <= nt; t++) { k = val[t, "id"]; v = val[t, "wave"]
+    if (!has[t, "wave"]) n += v18(say, k " has no wave")
+    else if (v !~ /^[0-9]+$/ || v + 0 < 1) n += v18(say, k " wave is " v)
+    else { wv[t] = v + 0; if (wv[t] > K) K = wv[t] }
+    if (has[t, "checkpoint"] && !inset(val[t, "checkpoint"], "true false")) n += v18(say, k " checkpoint is " val[t, "checkpoint"])
+    if (has[t, "final_gate"] && !inset(val[t, "final_gate"], "true false")) n += v18(say, k " final_gate is " val[t, "final_gate"])
+    if (val[t, "checkpoint"] == "true" && val[t, "final_gate"] == "true") n += v18(say, k " is both a checkpoint and a final gate")
+    if (has[t, "cut_sha"]) {
+      if (val[t, "checkpoint"] != "true") n += v18(say, k " has cut_sha but is not a checkpoint")
+      else if (!hex(val[t, "cut_sha"])) n += v18(say, k " cut_sha is " val[t, "cut_sha"]) }
+    if (has[t, "added_after_audit"] && !inset(val[t, "added_after_audit"], "true audited")) n += v18(say, k " added_after_audit is " val[t, "added_after_audit"])
+    if (has[t, "wave_reason"] && val[t, "wave_reason"] == "") n += v18(say, k " wave_reason is empty")
+  }
+  if (!("target_branch" in fmset) || fm["target_branch"] == "") n += v18(say, "target_branch is not set")
+  if (("wave_branch" in fmset) && index(fm["wave_branch"], "{n}") == 0) n += v18(say, "wave_branch has no {n}")
+  if (("pause_at_checkpoint" in fmset) && !inset(fm["pause_at_checkpoint"], "true false")) n += v18(say, "pause_at_checkpoint is " fm["pause_at_checkpoint"])
+  if (("wave_base" in fmset) && !hex(fm["wave_base"])) n += v18(say, "wave_base is " fm["wave_base"])
+  if (K < 2 || K > 4) return n + v18(say, K " waves; a plan has 2 to 4")
+  for (t = 1; t <= nt; t++) { if (!(t in wv)) continue; w = wv[t]; cnt[w]++
+    if (val[t, "checkpoint"] == "true") { ncp[w]++; gid[w] = t; if (w == K) n += v18(say, val[t, "id"] " is a checkpoint in the last wave") }
+    if (val[t, "final_gate"] == "true") { nfg[w]++; if (w != K) n += v18(say, val[t, "id"] " is a final gate outside the last wave"); else gid[w] = t } }
+  for (w = 1; w <= K; w++) {
+    if (!cnt[w]) n += v18(say, "wave " w " has no tasks")
+    if (w < K && ncp[w] + 0 != 1) n += v18(say, "wave " w " has " (ncp[w] + 0) " checkpoints; it needs 1") }
+  if (nfg[K] + 0 != 1) n += v18(say, "wave " K " has " (nfg[K] + 0) " final gates; it needs 1")
+  return n
+}
+# Rules 18b-18e. Need r18a clean, an acyclic graph and ancestors().
+function r18rest(   w, t, c, g, up, j, d, e, k, flag, cnt) {
+  for (w = 1; w < K; w++) { c = gid[w]
+    for (t = 1; t <= nt; t++) if (t != c && !((t, c) in anc) && !((c, t) in anc)) {
+      viol("18b", val[t, "id"] " is neither upstream nor downstream of " val[c, "id"]); flag[t] = 1 } }
+  for (t = 1; t <= nt; t++) { if (t in flag) continue
+    up = 0; for (w = 1; w < K; w++) if ((t, gid[w]) in anc) up++
+    if (wv[t] != up + 1) { viol("18b", val[t, "id"] " is in wave " wv[t] " but has " up " checkpoints upstream (wave " (up + 1) ")"); flag[t] = 1 } }
+  for (t = 1; t <= nt; t++) if (!isgate(t)) cnt[wv[t]]++
+  for (w = 1; w <= K; w++) if (cnt[w] + 0 < 2) viol("18c", "wave " w " has " (cnt[w] + 0) " tasks besides its gate; it needs 2")
+  for (t = 1; t <= nt; t++) { if (isgate(t) || (t in flag)) continue
+    g = gid[wv[t]]; if (!((g, t) in anc)) viol("18d", val[t, "id"] " does not reach " val[g, "id"] ", the gate of wave " wv[t]) }
+  for (t = 1; t <= nt; t++) { if (isgate(t) || has[t, "wave_reason"]) continue
+    e = 1; for (j = 1; j <= nd[t]; j++) { d = dep[t, j]; if (!(d in idx)) continue; k = idx[d]
+      if (!isgate(k) && wv[k] > e) e = wv[k] }
+    if (wv[t] > e) viol("18e", val[t, "id"] " is in wave " wv[t] " but its dependencies allow wave " e "; give a wave_reason") }
+}
+function direct(t, id,   j) { for (j = 1; j <= nd[t]; j++) if (dep[t, j] == id) return 1; return 0 }
+function addedge(t, u) { nadd++; at[nadd] = t; au[nadd] = u; nd[t]++; dep[t, nd[t]] = val[u, "id"] }
+# The barrier edges missing from the plan: each gate depends on the sinks of its wave, and each root of
+# a later wave depends on the previous checkpoint. Appends them to dep[]; ond[t] keeps the old count.
+function wavecalc(   t, w, j, d, k, inw, outw) {
+  nadd = 0; for (t = 1; t <= nt; t++) ond[t] = nd[t]
+  for (t = 1; t <= nt; t++) { if (isgate(t)) continue; w = wv[t]; inw = 0; outw = 0
+    for (j = 1; j <= ond[t]; j++) { d = dep[t, j]; if ((d in idx) && !isgate(idx[d]) && wv[idx[d]] == w) inw = 1 }
+    for (j = 1; j <= nch[t]; j++) { k = ch[t, j]; if (!isgate(k) && wv[k] == w) outw = 1 }
+    if (!outw && !direct(gid[w], val[t, "id"])) addedge(gid[w], t)
+    if (w > 1 && !inw && !direct(t, val[gid[w - 1], "id"])) addedge(t, gid[w - 1]) }
+}
+function wavesq(   i, t) {
+  if (!iswave()) { err("no wave fields in this plan (wave:, checkpoint:, final_gate:)"); exit 2 }
+  if (r18a(1)) exit 1
+  if (cyclic) { print "plan-state: rule 2: the plan has a cycle; run: plan-state check"; exit 1 }
+  wavecalc()
+  for (i = 1; i <= nadd; i++) { t = at[i]
+    if (!inset(val[t, "status"], "pending ready")) { err("refused: waves would add " val[au[i], "id"] " to " val[t, "id"] ", which is " val[t, "status"]); exit 2 } }
+  for (i = 1; i <= nadd; i++) print "plan-state: waves: " val[at[i], "id"] " depends_on + " val[au[i], "id"]
+}
+function findid(id,   t, n, u) {
+  n = 0; for (t = 1; t <= nt; t++) if (val[t, "id"] == id) { n++; u = t }
+  if (n != 1) { err(n ? "id " id " is not unique; run: plan-state check" : "no task with id " id); exit 2 }
+  return u
+}
+# plan-state waveinfo: what wave-cut needs about the gate WID and its wave.
+function waveinfo(   u, w, p, t, j) {
+  u = findid(WID)
+  if (!iswave()) { err("no wave fields in this plan"); exit 2 }
+  if (r18a(0)) { err("the wave fields are broken; run: plan-state check"); exit 2 }
+  if (!isgate(u)) { err(WID " is not a checkpoint or a final gate"); exit 2 }
+  w = wv[u]; p = "-"
+  if (w == 1) { if ("wave_base" in fmset) p = fm["wave_base"] }
+  else if (has[gid[w - 1], "cut_sha"]) p = val[gid[w - 1], "cut_sha"]
+  print "wave " w; print "kind " (val[u, "checkpoint"] == "true" ? "checkpoint" : "final")
+  print "status " val[u, "status"]; print "prev " p
+  print "cut " (has[u, "cut_sha"] ? val[u, "cut_sha"] : "-")
+  print "branch " (("wave_branch" in fmset) ? fm["wave_branch"] : "")
+  print "target " fm["target_branch"]
+  print "pause " (fm["pause_at_checkpoint"] == "true" ? "true" : "false")
+  for (t = 1; t <= nt; t++) if (wv[t] == w) {
+    for (j = 1; j <= nf[t]; j++) print "file " fil[t, j]
+    if (val[t, "added_after_audit"] == "true") print "unaudited " val[t, "id"] }
+}
+# plan-state cut: decide whether to write cut_sha CSHA on CID. Prints "write" or "same"; writes nothing.
+function cutq(   u) {
+  u = findid(CID)
+  if (val[u, "checkpoint"] != "true") { err("refused " CID ": not a checkpoint task"); exit 2 }
+  if (val[u, "status"] != "done") { err("refused " CID ": status is " val[u, "status"] ", not done"); exit 2 }
+  if (!hex(CSHA)) { err("refused " CID ": " CSHA " is not a commit sha"); exit 2 }
+  if (has[u, "cut_sha"]) { if (val[u, "cut_sha"] == CSHA) { print "same"; return }
+    err("refused " CID ": already cut at " val[u, "cut_sha"] ", not " CSHA); exit 2 }
+  print "write"
 }
 
 function ready(   t, j, ok) {
@@ -415,10 +531,20 @@ NR == FNR {
   next
 }
 
-FNR == 1 && NR != FNR { if (merbad() != "") { err(merbad()); exit 2 }; graph(); apply(); emitting = 1; if (RRID != "") for (t = 1; t <= nt; t++) if (val[t, "id"] == RRID) ru = t; if (!fmend && !ms) { mermaid(); print EOL } }
+FNR == 1 && NR != FNR { if (merbad() != "") { err(merbad()); exit 2 }; graph(); apply(); emitting = 1; if (RRID != "") for (t = 1; t <= nt; t++) if (val[t, "id"] == RRID) ru = t
+  if (CUTID != "") for (t = 1; t <= nt; t++) if (val[t, "id"] == CUTID) cu = t
+  if (WAVES) { r18a(0); wavecalc()
+    for (t = 1; t <= nt; t++) if (nd[t] > ond[t]) { if (dlast[t]) dblk[dlast[t]] = t; else if (dol[t]) dlin[dol[t]] = t } }
+  if (!fmend && !ms) { mermaid(); print EOL } }
 emitting {
   if (FNR == ms) { mermaid(); skip = 1; if (ms == me) skip = 0; next }
   if (skip) { if (FNR == me) skip = 0; next }
+  # plan-state waves: an inline depends_on is rewritten whole; a block list gets its new items after its last one.
+  if (FNR in dlin) { t = dlin[FNR]; ind = $0; sub(/[^ \t].*$/, "", ind); l = ind "depends_on: ["
+    for (j = 1; j <= nd[t]; j++) l = l (j > 1 ? ", " : "") dep[t, j]
+    print l "]" (($0 ~ /\r$/) ? "\r" : ""); next }
+  if (FNR in dblk) { t = dblk[FNR]; print; for (j = ond[t] + 1; j <= nd[t]; j++) print dind[t] dep[t, j] (($0 ~ /\r$/) ? "\r" : ""); next }
+  if (CUTID != "" && FNR == stl[cu]) { print; ind = $0; sub(/[^ \t].*$/, "", ind); print ind "cut_sha: " CUTSHA (($0 ~ /\r$/) ? "\r" : ""); next }
   # Rule 15 accepts a quoted count, so the rewrite must match one too. If the line still does
   # not match, refuse rather than report a round that was never written.
   if (RRID != "" && rrl[ru] && FNR == rrl[ru]) { l = $0
@@ -432,6 +558,7 @@ emitting {
     print l
     if (BASESHA != "" && val[t, "id"] == SETID) { ind = $0; sub(/[^ \t].*$/, "", ind); print ind "base_sha: " BASESHA (($0 ~ /\r$/) ? "\r" : "") }
     next }
+  if (WBASE != "" && FNR == fmend) print "wave_base: " WBASE (($0 ~ /\r$/) ? "\r" : "")
   print
   if (FNR == fmend && !ms) { print EOL; mermaid() }
   next
@@ -443,7 +570,10 @@ END {
   if (MODE == "check") { check(); exit bad }
   if (MODE == "round") { round(); exit }
   if (MODE == "tests") { testsout(); exit }
-  if (MODE == "setq") { apply(); u = idx[SETID]; print (has[u, "base_sha"] ? 1 : 0) " " (nte[u] > 0 ? 1 : 0); exit }
+  if (MODE == "setq") { apply(); u = idx[SETID]; print (has[u, "base_sha"] ? 1 : 0) " " (nte[u] > 0 ? 1 : 0) " " ((iswave() && !("wave_base" in fmset)) ? 1 : 0); exit }
+  if (MODE == "wavesq") { wavesq(); exit }
+  if (MODE == "waveinfo") { waveinfo(); exit }
+  if (MODE == "cutq") { cutq(); exit }
   if (MODE == "pfpaths") { pfpaths(); exit }
   if (MODE == "preflight") { preflight(); exit }
   if (MODE == "ready") { ready(); exit }
@@ -520,6 +650,7 @@ emit() {  # rewrite the plan in place; keep its mode by writing through it
   # BINMODE=3 on this call only: MSYS gawk reads in text mode and drops the CR, BINMODE=3
   # keeps the bytes, and other awks treat it as an unused variable.
   if awk -v BINMODE=3 -v MODE=emit -v CAP="$CAP" -v SETID="${1:-}" -v SETST="${2:-}" -v RRID="${3:-}" -v RRVAL="${4:-}" -v BASESHA="${5:-}" \
+       -v WAVES="${EM_WAVES:-}" -v WBASE="${EM_WB:-}" -v CUTID="${EM_CUTID:-}" -v CUTSHA="${EM_CUTSHA:-}" \
        "$PROG" "$plan" "$plan" > "$tmpf"; then
     if ! { cat "$tmpf" > "$plan"; } 2>/dev/null; then
       rm -f "$tmpf"; echo "plan-state: cannot write $plan" >&2; exit 2
@@ -594,17 +725,39 @@ case "$cmd" in
     base=""
     if [ "$2" = running ]; then
       # The checks in apply() run first, so an illegal move is refused before git is called.
-      # The answer is "<has base_sha> <has tests>".
+      # The answer is "<has base_sha> <has tests> <needs wave_base>".
       q=$(awk -v MODE=setq -v SETID="$1" -v SETST="$2" -v CAP="$CAP" "$PROG" "$plan") || exit "$?"
-      case "$q" in
-        "0 "*) base=$(git -C "$(dirname -- "$plan")" rev-parse HEAD 2>/dev/null) || base=""
-               case "$base" in *[!0-9a-f]*) base="" ;; esac
-               [ "${#base}" -eq 40 ] || base=""
-               if [ -z "$base" ] && [ "${q#0 }" = 1 ]; then
-                 echo "plan-state: refused $1: cannot read HEAD for base_sha" >&2; exit 2
-               fi ;;
-      esac
+      hb=${q%% *}; rest=${q#* }; ht=${rest%% *}; nwb=${rest#* }
+      if [ "$hb" = 0 ] || [ "$nwb" = 1 ]; then
+        head=$(git -C "$(dirname -- "$plan")" rev-parse HEAD 2>/dev/null) || head=""
+        case "$head" in *[!0-9a-f]*) head="" ;; esac
+        [ "${#head}" -eq 40 ] || head=""
+      fi
+      if [ "$hb" = 0 ]; then
+        base=$head
+        if [ -z "$base" ] && [ "$ht" = 1 ]; then
+          echo "plan-state: refused $1: cannot read HEAD for base_sha" >&2; exit 2
+        fi
+      fi
+      if [ "$nwb" = 1 ]; then
+        # A plan with checkpoint waves: wave 1's clean-cut check starts here.
+        [ -n "$head" ] || { echo "plan-state: refused $1: cannot read HEAD for wave_base" >&2; exit 2; }
+        EM_WB=$head
+      fi
     fi
     emit "$1" "$2" "" "" "$base" ;;
+  waves)
+    [ "$#" -eq 0 ] || usage
+    rc=0; out=$(awk -v MODE=wavesq -v CAP="$CAP" "$PROG" "$plan") || rc=$?
+    [ -n "$out" ] && printf '%s\n' "$out"
+    [ "$rc" -eq 0 ] || exit "$rc"
+    [ -n "$out" ] || exit 0                  # nothing to add: leave the file alone
+    EM_WAVES=1; emit ;;
+  waveinfo) [ "$#" -eq 1 ] || usage; awk -v MODE=waveinfo -v WID="$1" -v CAP="$CAP" "$PROG" "$plan" ;;
+  cut)
+    [ "$#" -eq 2 ] || usage
+    q=$(awk -v MODE=cutq -v CID="$1" -v CSHA="$2" -v CAP="$CAP" "$PROG" "$plan") || exit "$?"
+    [ "$q" = write ] || exit 0
+    EM_CUTID=$1; EM_CUTSHA=$2; emit ;;
   *) usage ;;
 esac

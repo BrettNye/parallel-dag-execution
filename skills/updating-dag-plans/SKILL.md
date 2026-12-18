@@ -1,6 +1,6 @@
 ---
 name: updating-dag-plans
-description: Use to mutate a DAG plan mid-flight — add tasks, remove tasks, modify task bodies or `files:` scope, or rewire `depends_on:` edges. Operates only on `pending` and `ready` tasks; refuses to touch `running`, `done`, `failed`, or `skipped` history. Pairs with `writing-dag-plans` (same validation rules) and `executing-dag-plans` (which reads fresh state on every tick, so updates between ticks are safe).
+description: Use to mutate a DAG plan mid-flight — add tasks, remove tasks, modify task bodies or `files:` scope, or rewire `depends_on:` edges. Operates only on `pending` and `ready` tasks; refuses to touch `running`, `done`, `failed`, or `skipped` history, except to widen the `files:` of a checkpoint whose wave cut was refused. Pairs with `writing-dag-plans` (same validation rules) and `executing-dag-plans` (which reads fresh state on every tick, so updates between ticks are safe).
 ---
 
 # Updating DAG Plans
@@ -17,7 +17,7 @@ Mutate an in-flight or partially-executed DAG plan without breaking resumability
 ## When NOT to use
 
 - The plan hasn't been executed yet — just edit with `writing-dag-plans` (same validation, simpler entry point).
-- You want to mutate `running` / `done` / `failed` / `skipped` tasks. **You can't.** History is immutable. Re-plan from scratch if the existing run produced incoherent state.
+- You want to mutate `running` / `done` / `failed` / `skipped` tasks. **You can't.** History is immutable. (The one exception: adding paths to the `files:` of a checkpoint whose cut was refused, §Plans with checkpoint waves.) Re-plan from scratch if the existing run produced incoherent state.
 
 ## Required reading
 
@@ -33,7 +33,7 @@ Mutable: status in { pending, ready }
 Immutable: status in { running, done, failed, skipped }
 ```
 
-Updating a task in any of the four immutable statuses is **refused** — the skill explains why and exits without mutating the plan file. The reasoning:
+Updating a task in any of the four immutable statuses is **refused** (one narrow exception, for a checkpoint whose cut was refused: §Plans with checkpoint waves) — the skill explains why and exits without mutating the plan file. The reasoning:
 
 - `running`: an implementer is mid-task. Changing its spec under it produces undefined behavior.
 - `done`: the work shipped. Editing the spec retroactively desynchronizes plan from reality.
@@ -49,7 +49,7 @@ If the user genuinely needs to mutate immutable history, the answer is to author
 | **Add task** | None | Prompt for `id`, `depends_on`, `files`, body. Validate per `plan-format.md`. Insert into `## Tasks` section. New task starts `status: pending`. Re-render mermaid + ASCII. |
 | **Remove task** | Target's status is `pending`. No other non-`pending` task depends on it. | If other `pending` tasks depend on it, prompt user: rewire those deps to the target's parents, or refuse. Delete the task block. Re-render. |
 | **Modify body** | Target's status is `pending` or `ready`. | Replace the task body (everything after the YAML block). No structural re-validation needed, except `plan-state preflight` (step 5). Re-render only if body change affects mermaid label. |
-| **Modify `files:`** | Target's status is `pending`. | Update the `files:` list in the YAML block. Re-run full file-scope conflict detection across the entire DAG. May surface new conflicts requiring additional `depends_on:` edges. |
+| **Modify `files:`** | Target's status is `pending`, or it is a checkpoint whose cut was refused (add paths only; §Plans with checkpoint waves). | Update the `files:` list in the YAML block. Re-run full file-scope conflict detection across the entire DAG. May surface new conflicts requiring additional `depends_on:` edges. |
 | **Rewire `depends_on:`** | All affected tasks' statuses are `pending`. | Update `depends_on:` for the target. Re-run topo-sort + cycle detection + file-scope conflict detection. |
 | **Modify tier hint** (`model_hint`, `spec_reviewer_hint`, `quality_reviewer_hint`) | Target's status is `pending` or `ready` | Update YAML field. Re-validate enum (`cheap | standard | opus`, rule #7). No mermaid re-render (label doesn't show tier). |
 | **Modify plan-level default hint** (`default_*_hint` in frontmatter) | At least one task is `pending` or `ready` | Update frontmatter field. Re-validate enum (rule #8). Affects all tasks lacking a per-task override and not yet `running`/`done`/`failed`/`skipped`. Refuse if every task is already immutable. |
@@ -60,7 +60,7 @@ No operation changes a task's `review_rounds:` field. It counts the task's fix r
 
 A task's `tests:` list may be edited on `pending` and `ready` tasks like any other field; `plan-state check` validates the result (rule 16). No operation writes or changes a task's `base_sha:` field. `plan-state set ... running` records it the first time a task runs, and `verify-tests` treats everything after that commit as the task's change; editing it would let a task's named tests be checked against the wrong starting point, the same reason `review_rounds:` is left alone.
 
-> **Why `ready` is mutable for tier hints:** Unlike `files:` (mutable only on `pending`, because a `ready` task queues for the next tick and a file-scope change could conflict with a running sibling), tier hints don't interact with the parallelism contract — mutating a `ready` task's tier between ticks is safe; the next tick reads fresh state and dispatches at the new resolved tier.
+> **Why `ready` is mutable for tier hints:** Unlike `files:` (mutable only on `pending`, because a `ready` task queues for the next tick and a file-scope change could conflict with a running sibling; the one exception is a refused checkpoint, §Plans with checkpoint waves), tier hints don't interact with the parallelism contract — mutating a `ready` task's tier between ticks is safe; the next tick reads fresh state and dispatches at the new resolved tier.
 
 > **Why `ready` is mutable for `review_mode`:** `ready` is mutable for `review_mode` for the same reason as tier hints — it doesn't interact with the parallelism contract; the next tick reads fresh state and dispatches the resolved review mode. `running`/`done`/`failed`/`skipped` remain immutable.
 
@@ -118,7 +118,7 @@ A task's `tests:` list may be edited on `pending` and `ready` tasks like any oth
 
 ## Hard rules
 
-- NEVER mutate `running` / `done` / `failed` / `skipped` tasks. Refuse with a clear error.
+- NEVER mutate `running` / `done` / `failed` / `skipped` tasks. Refuse with a clear error. The one exception is widening a refused checkpoint's `files:` (§Plans with checkpoint waves).
 - NEVER add a `depends_on:` edge that creates a cycle.
 - NEVER let two tasks share an entry in `files:` without a `depends_on:` path between them.
 - Persist the new plan only if all validations pass. Partial writes are forbidden — if any rule fails after mutation, refuse and leave the file untouched.
@@ -130,6 +130,19 @@ A task's `tests:` list may be edited on `pending` and `ready` tasks like any oth
   producer. When adding a consumer of a capability, the producing task need not
   be `pending`; it only needs to exist and define the member. If no task defines
   it, add the producer (a new `pending` task) rather than the consumer alone.
+
+## Plans with checkpoint waves
+
+Only for a plan whose tasks carry `wave:` (`../writing-dag-plans/plan-format.md` §Checkpoint waves). For any other plan, nothing below applies.
+
+- **A task added after gate 2** gets `added_after_audit: true` in its YAML block, and a `wave:`. Once the plan has an audit record, any added task counts; in practice that is any add once execution has started. The field marks it for the scoped audit (`auditing-artifacts` §Scoped audit of added tasks), which changes it to `audited`.
+- **It must reach its wave's gate** (rule 18d): give it a dependant on the path to its wave's checkpoint or final gate. Running `sh ../writing-dag-plans/plan-state waves <copy>` after the edit adds the missing barrier edges. It refuses (exit 2) when the edge would go on a task that is not `pending` or `ready`, for example a checkpoint already `done`: that wave has been cut, so add the task to a later wave instead.
+- **A task that waits longer than its dependencies require** needs a `wave_reason:` (rule 18e).
+- **A checkpoint whose cut was refused** (`wave-cut cut` exit 1) may have the paths it named added to its own `files:`, while it is `running`, or `done` with no `cut_sha:`. It is the one edit allowed on a task in an immutable status, and only this one: add paths, change nothing else. It is safe because the checkpoint's implementer has finished (the cut runs after its review passes), and every task in its wave is upstream of it, so a new path makes no file-scope conflict within the wave; a later-wave task holding the same path is downstream of it. Without it the run cannot go on: the check reads every commit since the previous cut, so a revert does not clear it.
+- **Undoing work from a wave already merged** to the target branch is its own small merge request on the target, opened by the host's process, not a revert task added to a later wave. A later wave's merge request lands as new work: a reviewer reads the revert mixed in with unrelated changes, and anything the host keeps about reverts on the target (a record of what was rolled back, a rule that lowers trust in an area after a revert) never sees it, because it arrives inside a merge or a squash titled for the wave. A revert task is still right for work in a wave not yet merged: its rollback ships in the same merge request as the work.
+- Never edit `cut_sha:` or `wave_base:`. They record what the executor has already done, like `base_sha:`.
+
+`plan-state check` on the copy (step 5) runs rule 18 with the rest, so a violation refuses the update.
 
 ## Example refusals
 
@@ -147,6 +160,8 @@ A task's `tests:` list may be edited on `pending` and `ready` tasks like any oth
 ✗ Refused: Cannot remove task-1 (status: done)
    This task already shipped. To remove its work from the codebase,
    author a new revert task; do not edit the historical plan.
+   (If its wave is already merged, roll it back on the target in its
+   own merge request instead: see §Plans with checkpoint waves.)
 
 ✗ Refused: Cannot modify task-3.model_hint (status: running)
    An implementer subagent is currently executing this task at its

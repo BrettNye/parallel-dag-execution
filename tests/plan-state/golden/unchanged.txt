@@ -1,0 +1,2137 @@
+=== docs/superpowers/plans/2026-05-04-dag-plan-contract-rules-dag.md
+--- check rc=1
+plan-state: rule 5: task "shared types" has no id
+plan-state: rule 5: "shared types" has no depends_on
+plan-state: rule 5: "shared types" has no files
+plan-state: rule 5: "shared types" has no status
+--- ready rc=0
+
+--- tree rc=0
+DAG: 7 tasks · 6 done · 0 running · 0 failed · 0 skipped · 0 pending
+
+[task-quality-rules] add contract-rule definitions to plan-quality.md ✓ done
+   │
+   ├──→ [task-writing-skill] update writing-dag-plans SKILL.md flow ✓ done
+   ├──→ [task-updating-skill] update updating-dag-plans SKILL.md flow ✓ done
+   ├──→ [task-fixtures-pass] create should-pass fixtures ✓ done
+   ├──→ [task-fixtures-refuse] create should-refuse fixtures ✓ done
+   └──→ [task-fixtures-warn] create should-warn fixtures ✓ done
+[] shared types                                      · 
+--- render rc=0
+
+8,14c8,14
+<     task-quality-rules["task-quality-rules: add H9 + S8 to plan-quality.md<br/>files: skills/writing-dag-plans/plan-quality.md"]:::done
+<     task-writing-skill["task-writing-skill: update writing-dag-plans SKILL<br/>files: skills/writing-dag-plans/SKILL.md"]:::done
+<     task-updating-skill["task-updating-skill: update updating-dag-plans SKILL<br/>files: skills/updating-dag-plans/SKILL.md"]:::done
+<     task-fixtures-pass["task-fixtures-pass: 6 should-pass fixtures<br/>files: tests/fixtures/contracts/should-pass/clean-explicit-contracts-task.md +5 more"]:::done
+<     task-fixtures-refuse["task-fixtures-refuse: 2 should-refuse fixtures<br/>files: tests/fixtures/contracts/should-refuse/h9-missing-edge.md +1 more"]:::done
+<     task-fixtures-warn["task-fixtures-warn: 2 should-warn fixtures<br/>files: tests/fixtures/contracts/should-warn/s8-convention-exists-violated.md +1 more"]:::done
+< 
+---
+>     task-quality-rules["task-quality-rules: add contract-rule definitions to plan-quality.md<br/>files: skills/writing-dag-plans/plan-quality.md"]:::done
+>     task-writing-skill["task-writing-skill: update writing-dag-plans SKILL.md flow<br/>files: skills/writing-dag-plans/SKILL.md"]:::done
+>     task-updating-skill["task-updating-skill: update updating-dag-plans SKILL.md flow<br/>files: skills/updating-dag-plans/SKILL.md"]:::done
+>     task-fixtures-pass["task-fixtures-pass: create should-pass fixtures<br/>files: tests/fixtures/contracts/should-pass/clean-explicit-contracts-task.md +5 more"]:::done
+>     [": shared types"]
+>     task-fixtures-refuse["task-fixtures-refuse: create should-refuse fixtures<br/>files: tests/fixtures/contracts/should-refuse/h9-missing-edge.md, tests/fixtures/contracts/should-refuse/h9-mutual-reference.md"]:::done
+>     task-fixtures-warn["task-fixtures-warn: create should-warn fixtures<br/>files: tests/fixtures/contracts/should-warn/s8-convention-exists-violated.md, tests/fixtures/contracts/should-warn/s8-no-convention-mixed-concerns.md"]:::done
+22d21
+<     classDef ready fill:#fffacd,stroke:#333
+23a23
+>     classDef ready fill:#fffacd,stroke:#333
+=== docs/superpowers/plans/2026-06-22-merged-review.md
+--- check rc=1
+plan-state: rule 5: no "## Task:" sections found
+plan-state: format: no mermaid block (run: plan-state render)
+--- ready rc=0
+
+--- tree rc=0
+DAG:  tasks · 0 done · 0 running · 0 failed · 0 skipped · 0 pending
+--- render rc=0
+
+0a1,10
+> ```mermaid
+> flowchart TD
+> 
+>     classDef done fill:#90ee90,stroke:#333
+>     classDef running fill:#87ceeb,stroke:#333
+>     classDef ready fill:#fffacd,stroke:#333
+>     classDef failed fill:#ffb6c1,stroke:#333
+>     classDef skipped fill:#d3d3d3,stroke:#333,stroke-dasharray: 5 5
+> ```
+> 
+=== docs/superpowers/plans/2026-06-22-token-optimization.md
+--- check rc=1
+plan-state: rule 5: no "## Task:" sections found
+plan-state: format: no mermaid block (run: plan-state render)
+--- ready rc=0
+
+--- tree rc=0
+DAG:  tasks · 0 done · 0 running · 0 failed · 0 skipped · 0 pending
+--- render rc=0
+
+0a1,10
+> ```mermaid
+> flowchart TD
+> 
+>     classDef done fill:#90ee90,stroke:#333
+>     classDef running fill:#87ceeb,stroke:#333
+>     classDef ready fill:#fffacd,stroke:#333
+>     classDef failed fill:#ffb6c1,stroke:#333
+>     classDef skipped fill:#d3d3d3,stroke:#333,stroke-dasharray: 5 5
+> ```
+> 
+=== docs/superpowers/plans/2026-06-24-closure-coherence-rules.md
+--- check rc=1
+plan-state: format: no mermaid block (run: plan-state render)
+--- ready rc=0
+task-state
+--- tree rc=0
+DAG: 2 tasks · 0 done · 0 running · 0 failed · 0 skipped · 2 pending
+
+[task-state] app state                               · pending
+   │
+   └──→ [task-component] my-tasks page               · pending
+--- render rc=0
+
+0a1,13
+> ```mermaid
+> flowchart TD
+>     task-state["task-state: app state<br/>files: src/state/app-state.ts"]
+>     task-component["task-component: my-tasks page<br/>files: src/ui/my-tasks.ts"]
+>     task-state --> task-component
+> 
+>     classDef done fill:#90ee90,stroke:#333
+>     classDef running fill:#87ceeb,stroke:#333
+>     classDef ready fill:#fffacd,stroke:#333
+>     classDef failed fill:#ffb6c1,stroke:#333
+>     classDef skipped fill:#d3d3d3,stroke:#333,stroke-dasharray: 5 5
+> ```
+> 
+--- set task-state ready rc=0
+
+3c3
+<     task-state["task-state: app state<br/>files: src/state/app-state.ts"]
+---
+>     task-state["task-state: app state<br/>files: src/state/app-state.ts"]:::ready
+101c101
+< status: pending
+---
+> status: ready
+=== docs/superpowers/plans/2026-08-27-seams-and-ground-truth-dag.md
+--- check rc=0
+
+--- ready rc=0
+
+--- tree rc=0
+DAG: 15 tasks · 15 done · 0 running · 0 failed · 0 skipped · 0 pending
+
+[task-audit-prepass-wiring] audit pre-pass wiring    ✓ done
+[task-authoring-enforcement] authoring-skill enforcement of the new contract ✓ done
+[task-charter-template] charter role map             ✓ done
+[task-crossrefs] cross-reference enumeration sync    ✓ done
+[task-exec-evidence] red-to-green evidence at review ✓ done
+[task-exec-preflight] executor pre-flight            ✓ done
+[task-exec-prompts-charter] dispatch templates carry charter sections ✓ done
+[task-fixtures-audit] audit conformance fixtures     ✓ done
+[task-fixtures-plan] plan-rule conformance fixtures  ✓ done
+[task-lens-ambiguity] gate-2 ambiguity lens          ✓ done
+[task-plan-quality-s16] S16 rendered-output verification owner ✓ done
+[task-plan-schema] plan schema additions             ✓ done
+[task-reconciler-verdicts] reconciler verdict deltas ✓ done
+[task-release] release surface                       ✓ done
+[task-resolver-script] resolve-declared-paths helper ✓ done
+--- render rc=0
+
+8,23c8,22
+<     task-charter-template["task-charter-template: charter role map"]
+<     task-resolver-script["task-resolver-script: resolve-declared-paths"]
+<     task-plan-schema["task-plan-schema: spec + default_implementer"]
+<     task-plan-quality-s16["task-plan-quality-s16: S16 rule"]
+<     task-lens-ambiguity["task-lens-ambiguity: gate-2 ambiguity lens"]
+<     task-audit-prepass-wiring["task-audit-prepass-wiring: step 2.6 + section 3.5"]
+<     task-reconciler-verdicts["task-reconciler-verdicts: D1 + D2"]
+<     task-exec-prompts-charter["task-exec-prompts-charter: section 2 in 4 templates"]
+<     task-exec-preflight["task-exec-preflight: executor pre-flight"]
+<     task-authoring-enforcement["task-authoring-enforcement: authoring skill contract"]
+<     task-exec-evidence["task-exec-evidence: red-to-green evidence"]
+<     task-crossrefs["task-crossrefs: enumeration sync"]
+<     task-fixtures-audit["task-fixtures-audit: audit fixtures"]
+<     task-fixtures-plan["task-fixtures-plan: plan fixtures"]
+<     task-release["task-release: version and packaging"]
+< 
+---
+>     task-charter-template["task-charter-template: charter role map<br/>files: skills/auditing-artifacts/audit-charter-template.md"]:::done
+>     task-resolver-script["task-resolver-script: resolve-declared-paths helper<br/>files: skills/auditing-artifacts/resolve-declared-paths"]:::done
+>     task-plan-schema["task-plan-schema: plan schema additions<br/>files: skills/writing-dag-plans/plan-format.md"]:::done
+>     task-plan-quality-s16["task-plan-quality-s16: S16 rendered-output verification owner<br/>files: skills/writing-dag-plans/plan-quality.md"]:::done
+>     task-lens-ambiguity["task-lens-ambiguity: gate-2 ambiguity lens<br/>files: skills/auditing-artifacts/lenses-plan.md"]:::done
+>     task-audit-prepass-wiring["task-audit-prepass-wiring: audit pre-pass wiring<br/>files: skills/auditing-artifacts/SKILL.md +2 more"]:::done
+>     task-reconciler-verdicts["task-reconciler-verdicts: reconciler verdict deltas<br/>files: agents/dag-audit-reconciler.md"]:::done
+>     task-exec-prompts-charter["task-exec-prompts-charter: dispatch templates carry charter sections<br/>files: skills/executing-dag-plans/implementer-prompt.md +3 more"]:::done
+>     task-exec-preflight["task-exec-preflight: executor pre-flight<br/>files: skills/executing-dag-plans/SKILL.md"]:::done
+>     task-authoring-enforcement["task-authoring-enforcement: authoring-skill enforcement of the new contract<br/>files: skills/writing-dag-plans/SKILL.md"]:::done
+>     task-exec-evidence["task-exec-evidence: red-to-green evidence at review<br/>files: skills/executing-dag-plans/implementer-prompt.md +2 more"]:::done
+>     task-crossrefs["task-crossrefs: cross-reference enumeration sync<br/>files: skills/auditing-artifacts/SKILL.md +3 more"]:::done
+>     task-fixtures-audit["task-fixtures-audit: audit conformance fixtures<br/>files: tests/fixtures/audit/should-flag/ambiguity-plan-unfalsifiable-requirement.md +7 more"]:::done
+>     task-fixtures-plan["task-fixtures-plan: plan-rule conformance fixtures<br/>files: tests/fixtures/schema/should-refuse/bad-spec-unresolvable.md +4 more"]:::done
+>     task-release["task-release: release surface<br/>files: .claude-plugin/plugin.json, .gitattributes"]:::done
+46,63d44
+< 
+< 
+<     class task-audit-prepass-wiring done
+<     class task-plan-quality-s16 done
+<     class task-plan-schema done
+<     class task-exec-prompts-charter done
+<     class task-release done
+<     class task-lens-ambiguity done
+<     class task-crossrefs done
+<     class task-fixtures-plan done
+<     class task-fixtures-audit done
+<     class task-exec-preflight done
+<     class task-charter-template done
+<     class task-authoring-enforcement done
+<     class task-reconciler-verdicts done
+<     class task-exec-evidence done
+<     class task-resolver-script done
+< 
+65d45
+<     classDef ready fill:#fffacd,stroke:#333
+66a47
+>     classDef ready fill:#fffacd,stroke:#333
+=== docs/superpowers/plans/2026-11-12-d1-prerequisites-dag.md
+--- check rc=0
+
+--- ready rc=0
+
+--- tree rc=0
+DAG: 6 tasks · 6 done · 0 running · 0 failed · 0 skipped · 0 pending
+
+[task-format] document the contracts-only mode in the plan format ✓ done
+[task-check] enforce rule 14 in plan-state           ✓ done
+[task-quality] let the quality rules read Contracts sections ✓ done
+[task-authoring] point the authoring steps at the contracts-only mode ✓ done
+[task-lenses] tell the plan-audit lenses the omission is deliberate ✓ done
+[task-conventions] write the repo's conventions file ✓ done
+--- render rc=0
+
+=== docs/superpowers/plans/2026-11-12-preflight-and-review-cap-dag.md
+--- check rc=0
+
+--- ready rc=0
+task-round
+--- tree rc=0
+DAG: 10 tasks · 0 done · 0 running · 0 failed · 0 skipped · 10 pending
+
+[task-exec-cap] apply the review-round cap in the executor · pending
+[task-exec-preflight] run preflight before the executor's first dispatch · pending
+[task-format] document review_rounds with rule 15 in the plan format · pending
+[task-preflight-core] add plan-state preflight with the missing-path check P3 · pending
+[task-preflight-declared] add the declaration checks P2, P4 to preflight · pending
+[task-preflight-edit] add the edit-verb check P1 to preflight · pending
+[task-readme] describe the new plan-state commands in the README · pending
+[task-round] count fix rounds in plan-state with a cap of 3 · pending
+[task-updater] run preflight on every update that changes task text · pending
+[task-writer] run preflight on the planner's draft   · pending
+--- render rc=0
+
+--- set task-round ready rc=0
+
+10c10
+<     task-round["task-round: count fix rounds in plan-state with a cap of 3<br/>files: skills/writing-dag-plans/plan-state, tests/plan-state/plan-state.test.sh"]
+---
+>     task-round["task-round: count fix rounds in plan-state with a cap of 3<br/>files: skills/writing-dag-plans/plan-state, tests/plan-state/plan-state.test.sh"]:::ready
+74c74
+< status: pending
+---
+> status: ready
+=== docs/superpowers/plans/2026-11-17-named-tests.md
+--- check rc=0
+
+--- ready rc=0
+
+--- tree rc=0
+DAG: 16 tasks · 16 done · 0 running · 0 failed · 0 skipped · 0 pending
+
+[task-base-sha] record base_sha when plan-state sets a task running ✓ done
+[task-exec-dispatch] mark a task running before its implementer dispatch ✓ done
+[task-exec-verify] run verify-tests before review in the executor ✓ done
+[task-format] document the named-test fields in the plan format ✓ done
+[task-implementer-prompt] tell implementers how their named tests are checked ✓ done
+[task-lens] anchor the verifiability lens on named tests ✓ done
+[task-repo-docs] list verify-tests in the repo docs  ✓ done
+[task-reviewer-prompts] give spec reviewers the verify-tests output ✓ done
+[task-s17] add soft heuristic S17 for a test-like criterion with no named test ✓ done
+[task-tests-cmd] add the plan-state tests command    ✓ done
+[task-tests-field] parse tests entries with rule 16 in plan-state check ✓ done
+[task-updater] let plan updates edit tests but never base_sha ✓ done
+[task-verify-args] create verify-tests with its argument checks ✓ done
+[task-verify-tail] print the output tails in verify-tests ✓ done
+[task-verify-tests] label each named case red-before, green-after in verify-tests ✓ done
+[task-writer] teach the planner to name the tests that prove a task ✓ done
+--- render rc=0
+
+=== docs/superpowers/plans/2026-11-20-remove-contracts-only.md
+--- check rc=0
+
+--- ready rc=0
+
+--- tree rc=0
+DAG: 5 tasks · 5 done · 0 running · 0 failed · 0 skipped · 0 pending
+
+[task-rule14] narrow plan-state rule 14 to full      ✓ done
+   │
+   └──→ [task-preflight-sections] stop preflight reading Contracts sections ✓ done
+[task-format-doc] remove contracts-only from the plan format ✓ done
+[task-planner-docs] remove contracts-only from the planner guidance ✓ done
+[task-lens-doc] remove the contracts-only section from the plan lenses ✓ done
+--- render rc=0
+
+=== experiments/d1-no-implementation/final-plans/plan-a.md
+--- check rc=0
+
+--- ready rc=0
+
+--- tree rc=0
+DAG: 10 tasks · 10 done · 0 running · 0 failed · 0 skipped · 0 pending
+
+[task-exec-cap] apply the review-round cap in the executor ✓ done
+[task-exec-preflight] run preflight before the executor's first dispatch ✓ done
+[task-format] document review_rounds with rule 15 in the plan format ✓ done
+[task-preflight-core] add plan-state preflight with the missing-path check P3 ✓ done
+[task-preflight-declared] add the declaration checks P2, P4 to preflight ✓ done
+[task-preflight-edit] add the edit-verb check P1 to preflight ✓ done
+[task-readme] describe the new plan-state commands in the README ✓ done
+[task-round] count fix rounds in plan-state with a cap of 3 ✓ done
+[task-updater] run preflight on every update that changes task text ✓ done
+[task-writer] run preflight on the planner's draft   ✓ done
+--- render rc=0
+
+=== experiments/d1-no-implementation/final-plans/plan-b.md
+--- check rc=1
+plan-state: rule 14: implementation is contracts-only (removed after the D1 pilot; use full)
+--- ready rc=0
+
+--- tree rc=0
+DAG: 10 tasks · 10 done · 0 running · 0 failed · 0 skipped · 0 pending
+
+[task-exec-cap] apply the review-round cap in the executor ✓ done
+[task-exec-preflight] run preflight before the executor's first dispatch ✓ done
+[task-format] document review_rounds with rule 15 in the plan format ✓ done
+[task-preflight-core] add plan-state preflight with the missing-path check P3 ✓ done
+[task-preflight-declared] add the declaration checks P2, P4 to preflight ✓ done
+[task-preflight-edit] add the edit-verb check P1 to preflight ✓ done
+[task-readme] describe the new plan-state commands in the README ✓ done
+[task-round] count fix rounds in plan-state with a cap of 3 ✓ done
+[task-updater] run preflight on every update that changes task text ✓ done
+[task-writer] run preflight on the planner's draft   ✓ done
+--- render rc=0
+
+=== experiments/d1-no-implementation/final-plans/plan-b0.md
+--- check rc=1
+plan-state: rule 14: implementation is contracts-only (removed after the D1 pilot; use full)
+--- ready rc=0
+
+--- tree rc=0
+DAG: 10 tasks · 10 done · 0 running · 0 failed · 0 skipped · 0 pending
+
+[task-exec-cap] apply the review-round cap in the executor ✓ done
+[task-exec-preflight] run preflight before the executor's first dispatch ✓ done
+[task-format] document review_rounds with rule 15 in the plan format ✓ done
+[task-preflight-core] add plan-state preflight with the missing-path check P3 ✓ done
+[task-preflight-declared] add the declaration checks P2, P4 to preflight ✓ done
+[task-preflight-edit] add the edit-verb check P1 to preflight ✓ done
+[task-readme] describe the new plan-state commands in the README ✓ done
+[task-round] count fix rounds in plan-state with a cap of 3 ✓ done
+[task-updater] run preflight on every update that changes task text ✓ done
+[task-writer] run preflight on the planner's draft   ✓ done
+--- render rc=0
+
+=== experiments/d2-gate2-ablation/final-plans/S0-none-dc30ba0.md
+--- check rc=0
+
+--- ready rc=0
+task-tests-field
+task-exec-dispatch
+task-implementer-prompt
+task-reviewer-prompts
+task-format
+task-s17
+task-writer
+task-updater
+task-lens
+--- tree rc=0
+DAG: 16 tasks · 0 done · 0 running · 0 failed · 0 skipped · 16 pending
+
+[task-base-sha] record base_sha when plan-state sets a task running · pending
+[task-exec-dispatch] mark a task running before its implementer dispatch · pending
+[task-exec-verify] run verify-tests before review in the executor · pending
+[task-format] document the named-test fields in the plan format · pending
+[task-implementer-prompt] tell implementers how their named tests are checked · pending
+[task-lens] anchor the verifiability lens on named tests · pending
+[task-repo-docs] list verify-tests in the repo docs  · pending
+[task-reviewer-prompts] give spec reviewers the verify-tests output · pending
+[task-s17] add soft heuristic S17 for a test-like criterion with no named test · pending
+[task-tests-cmd] add the plan-state tests command    · pending
+[task-tests-field] parse tests entries with rule 16 in plan-state check · pending
+[task-updater] let plan updates edit tests but never base_sha · pending
+[task-verify-args] create verify-tests with its argument checks · pending
+[task-verify-tail] print the output tails in verify-tests · pending
+[task-verify-tests] label each named case red-before, green-after in verify-tests · pending
+[task-writer] teach the planner to name the tests that prove a task · pending
+--- render rc=0
+
+--- set task-tests-field ready rc=0
+
+10c10
+<     task-tests-field["task-tests-field: parse tests entries with rule 16 in plan-state check<br/>files: skills/writing-dag-plans/plan-state, tests/plan-state/plan-state.test.sh"]
+---
+>     task-tests-field["task-tests-field: parse tests entries with rule 16 in plan-state check<br/>files: skills/writing-dag-plans/plan-state, tests/plan-state/plan-state.test.sh"]:::ready
+148c148
+< status: pending
+---
+> status: ready
+=== experiments/d2-gate2-ablation/final-plans/S1-round1-09fed21.md
+--- check rc=0
+
+--- ready rc=0
+task-tests-field
+task-exec-dispatch
+task-implementer-prompt
+task-reviewer-prompts
+task-format
+task-s17
+task-writer
+task-updater
+task-lens
+--- tree rc=0
+DAG: 16 tasks · 0 done · 0 running · 0 failed · 0 skipped · 16 pending
+
+[task-base-sha] record base_sha when plan-state sets a task running · pending
+[task-exec-dispatch] mark a task running before its implementer dispatch · pending
+[task-exec-verify] run verify-tests before review in the executor · pending
+[task-format] document the named-test fields in the plan format · pending
+[task-implementer-prompt] tell implementers how their named tests are checked · pending
+[task-lens] anchor the verifiability lens on named tests · pending
+[task-repo-docs] list verify-tests in the repo docs  · pending
+[task-reviewer-prompts] give spec reviewers the verify-tests output · pending
+[task-s17] add soft heuristic S17 for a test-like criterion with no named test · pending
+[task-tests-cmd] add the plan-state tests command    · pending
+[task-tests-field] parse tests entries with rule 16 in plan-state check · pending
+[task-updater] let plan updates edit tests but never base_sha · pending
+[task-verify-args] create verify-tests with its argument checks · pending
+[task-verify-tail] print the output tails in verify-tests · pending
+[task-verify-tests] label each named case red-before, green-after in verify-tests · pending
+[task-writer] teach the planner to name the tests that prove a task · pending
+--- render rc=0
+
+--- set task-tests-field ready rc=0
+
+10c10
+<     task-tests-field["task-tests-field: parse tests entries with rule 16 in plan-state check<br/>files: skills/writing-dag-plans/plan-state, tests/plan-state/plan-state.test.sh"]
+---
+>     task-tests-field["task-tests-field: parse tests entries with rule 16 in plan-state check<br/>files: skills/writing-dag-plans/plan-state, tests/plan-state/plan-state.test.sh"]:::ready
+150c150
+< status: pending
+---
+> status: ready
+=== experiments/d2-gate2-ablation/final-plans/S2-full-4589c15.md
+--- check rc=0
+
+--- ready rc=0
+task-tests-field
+task-exec-dispatch
+task-implementer-prompt
+task-reviewer-prompts
+task-format
+task-s17
+task-writer
+task-updater
+task-lens
+--- tree rc=0
+DAG: 16 tasks · 0 done · 0 running · 0 failed · 0 skipped · 16 pending
+
+[task-base-sha] record base_sha when plan-state sets a task running · pending
+[task-exec-dispatch] mark a task running before its implementer dispatch · pending
+[task-exec-verify] run verify-tests before review in the executor · pending
+[task-format] document the named-test fields in the plan format · pending
+[task-implementer-prompt] tell implementers how their named tests are checked · pending
+[task-lens] anchor the verifiability lens on named tests · pending
+[task-repo-docs] list verify-tests in the repo docs  · pending
+[task-reviewer-prompts] give spec reviewers the verify-tests output · pending
+[task-s17] add soft heuristic S17 for a test-like criterion with no named test · pending
+[task-tests-cmd] add the plan-state tests command    · pending
+[task-tests-field] parse tests entries with rule 16 in plan-state check · pending
+[task-updater] let plan updates edit tests but never base_sha · pending
+[task-verify-args] create verify-tests with its argument checks · pending
+[task-verify-tail] print the output tails in verify-tests · pending
+[task-verify-tests] label each named case red-before, green-after in verify-tests · pending
+[task-writer] teach the planner to name the tests that prove a task · pending
+--- render rc=0
+
+--- set task-tests-field ready rc=0
+
+10c10
+<     task-tests-field["task-tests-field: parse tests entries with rule 16 in plan-state check<br/>files: skills/writing-dag-plans/plan-state, tests/plan-state/plan-state.test.sh"]
+---
+>     task-tests-field["task-tests-field: parse tests entries with rule 16 in plan-state check<br/>files: skills/writing-dag-plans/plan-state, tests/plan-state/plan-state.test.sh"]:::ready
+150c150
+< status: pending
+---
+> status: ready
+=== skills/writing-dag-plans/plan-format.md
+--- check rc=1
+plan-state: rule 5: no "## Task:" sections found
+plan-state: format: no mermaid block (run: plan-state render)
+--- ready rc=0
+
+--- tree rc=0
+DAG:  tasks · 0 done · 0 running · 0 failed · 0 skipped · 0 pending
+--- render rc=0
+
+0a1,10
+> ```mermaid
+> flowchart TD
+> 
+>     classDef done fill:#90ee90,stroke:#333
+>     classDef running fill:#87ceeb,stroke:#333
+>     classDef ready fill:#fffacd,stroke:#333
+>     classDef failed fill:#ffb6c1,stroke:#333
+>     classDef skipped fill:#d3d3d3,stroke:#333,stroke-dasharray: 5 5
+> ```
+> 
+=== skills/writing-dag-plans/plan-quality.md
+--- check rc=1
+plan-state: rule 5: no "## Task:" sections found
+plan-state: format: no mermaid block (run: plan-state render)
+--- ready rc=0
+
+--- tree rc=0
+DAG:  tasks · 0 done · 0 running · 0 failed · 0 skipped · 0 pending
+--- render rc=0
+
+0a1,10
+> ```mermaid
+> flowchart TD
+> 
+>     classDef done fill:#90ee90,stroke:#333
+>     classDef running fill:#87ceeb,stroke:#333
+>     classDef ready fill:#fffacd,stroke:#333
+>     classDef failed fill:#ffb6c1,stroke:#333
+>     classDef skipped fill:#d3d3d3,stroke:#333,stroke-dasharray: 5 5
+> ```
+> 
+=== tests/fixtures/acceptance-criteria/should-pass/clean-falsifiable-criteria.md
+--- check rc=0
+
+--- ready rc=0
+task-purge
+--- tree rc=0
+DAG: 1 tasks · 0 done · 0 running · 0 failed · 0 skipped · 1 pending
+
+[task-purge] purge expired rows                      · pending
+--- render rc=0
+
+39c39,45
+<     task-purge["task-purge"]
+---
+>     task-purge["task-purge: purge expired rows<br/>files: src/purge/purge.ts, test/purge/purge.spec.ts"]
+> 
+>     classDef done fill:#90ee90,stroke:#333
+>     classDef running fill:#87ceeb,stroke:#333
+>     classDef ready fill:#fffacd,stroke:#333
+>     classDef failed fill:#ffb6c1,stroke:#333
+>     classDef skipped fill:#d3d3d3,stroke:#333,stroke-dasharray: 5 5
+--- set task-purge ready rc=0
+
+39c39
+<     task-purge["task-purge: purge expired rows<br/>files: src/purge/purge.ts, test/purge/purge.spec.ts"]
+---
+>     task-purge["task-purge: purge expired rows<br/>files: src/purge/purge.ts, test/purge/purge.spec.ts"]:::ready
+58c58
+< status: pending
+---
+> status: ready
+=== tests/fixtures/acceptance-criteria/should-warn/s12-absence-no-positive-companion.md
+--- check rc=0
+
+--- ready rc=0
+task-skip
+task-cancel
+--- tree rc=0
+DAG: 2 tasks · 0 done · 0 running · 0 failed · 0 skipped · 2 pending
+
+[task-skip] skip path writes nothing                 · pending
+[task-cancel] cancel path writes nothing             · pending
+--- render rc=0
+
+36,37c36,43
+<     task-skip["task-skip"]
+<     task-cancel["task-cancel"]
+---
+>     task-skip["task-skip: skip path writes nothing<br/>files: src/app/pup-dialog.component.ts, test/app/pup-dialog.component.spec.ts"]
+>     task-cancel["task-cancel: cancel path writes nothing<br/>files: src/app/delete-dialog.component.ts, test/app/delete-dialog.component.spec.ts"]
+> 
+>     classDef done fill:#90ee90,stroke:#333
+>     classDef running fill:#87ceeb,stroke:#333
+>     classDef ready fill:#fffacd,stroke:#333
+>     classDef failed fill:#ffb6c1,stroke:#333
+>     classDef skipped fill:#d3d3d3,stroke:#333,stroke-dasharray: 5 5
+--- set task-skip ready rc=0
+
+36c36
+<     task-skip["task-skip: skip path writes nothing<br/>files: src/app/pup-dialog.component.ts, test/app/pup-dialog.component.spec.ts"]
+---
+>     task-skip["task-skip: skip path writes nothing<br/>files: src/app/pup-dialog.component.ts, test/app/pup-dialog.component.spec.ts"]:::ready
+56c56
+< status: pending
+---
+> status: ready
+=== tests/fixtures/acceptance-criteria/should-warn/s13-tautological-expected-value.md
+--- check rc=0
+
+--- ready rc=0
+task-backoff
+task-timeout
+task-column
+--- tree rc=0
+DAG: 3 tasks · 0 done · 0 running · 0 failed · 0 skipped · 3 pending
+
+[task-backoff] retry backoff schedule                · pending
+[task-timeout] request timeout                       · pending
+[task-column] void ledger column                     · pending
+--- render rc=0
+
+85,87c85,93
+<     task-backoff["task-backoff"]
+<     task-timeout["task-timeout"]
+<     task-column["task-column"]
+---
+>     task-backoff["task-backoff: retry backoff schedule<br/>files: src/retry/backoff.ts, test/retry/backoff.spec.ts"]
+>     task-timeout["task-timeout: request timeout<br/>files: src/http/timeout.ts, test/http/timeout.spec.ts"]
+>     task-column["task-column: void ledger column<br/>files: migrations/0042_void_ledger.sql, test/migrations/0042_void_ledger.spec.ts"]
+> 
+>     classDef done fill:#90ee90,stroke:#333
+>     classDef running fill:#87ceeb,stroke:#333
+>     classDef ready fill:#fffacd,stroke:#333
+>     classDef failed fill:#ffb6c1,stroke:#333
+>     classDef skipped fill:#d3d3d3,stroke:#333,stroke-dasharray: 5 5
+--- set task-backoff ready rc=0
+
+85c85
+<     task-backoff["task-backoff: retry backoff schedule<br/>files: src/retry/backoff.ts, test/retry/backoff.spec.ts"]
+---
+>     task-backoff["task-backoff: retry backoff schedule<br/>files: src/retry/backoff.ts, test/retry/backoff.spec.ts"]:::ready
+106c106
+< status: pending
+---
+> status: ready
+=== tests/fixtures/acceptance-criteria/should-warn/s14-universal-claim-existential-assertion.md
+--- check rc=0
+
+--- ready rc=0
+task-reasons
+task-statuses
+--- tree rc=0
+DAG: 2 tasks · 0 done · 0 running · 0 failed · 0 skipped · 2 pending
+
+[task-reasons] classify reject reasons               · pending
+[task-statuses] map run statuses                     · pending
+--- render rc=0
+
+39,40c39,46
+<     task-reasons["task-reasons"]
+<     task-statuses["task-statuses"]
+---
+>     task-reasons["task-reasons: classify reject reasons<br/>files: src/read/classify.ts, test/read/classify.spec.ts"]
+>     task-statuses["task-statuses: map run statuses<br/>files: src/read/status.ts, test/read/status.spec.ts"]
+> 
+>     classDef done fill:#90ee90,stroke:#333
+>     classDef running fill:#87ceeb,stroke:#333
+>     classDef ready fill:#fffacd,stroke:#333
+>     classDef failed fill:#ffb6c1,stroke:#333
+>     classDef skipped fill:#d3d3d3,stroke:#333,stroke-dasharray: 5 5
+--- set task-reasons ready rc=0
+
+39c39
+<     task-reasons["task-reasons: classify reject reasons<br/>files: src/read/classify.ts, test/read/classify.spec.ts"]
+---
+>     task-reasons["task-reasons: classify reject reasons<br/>files: src/read/classify.ts, test/read/classify.spec.ts"]:::ready
+59c59
+< status: pending
+---
+> status: ready
+=== tests/fixtures/acceptance-criteria/should-warn/s15-untouched-file-in-own-scope.md
+--- check rc=0
+
+--- ready rc=0
+task-pup
+--- tree rc=0
+DAG: 2 tasks · 0 done · 0 running · 0 failed · 0 skipped · 2 pending
+
+[task-pup] add the pup control to the current dialog · pending
+   │
+   └──→ [task-legacy] leave the legacy dialog alone  · pending
+--- render rc=0
+
+42c42,50
+<     task-pup["task-pup"] --> task-legacy["task-legacy"]
+---
+>     task-pup["task-pup: add the pup control to the current dialog<br/>files: src/app/pup-dialog.component.html +2 more"]
+>     task-legacy["task-legacy: leave the legacy dialog alone<br/>files: src/app/legacy-dialog.component.ts, test/app/legacy-dialog.component.spec.ts"]
+>     task-pup --> task-legacy
+> 
+>     classDef done fill:#90ee90,stroke:#333
+>     classDef running fill:#87ceeb,stroke:#333
+>     classDef ready fill:#fffacd,stroke:#333
+>     classDef failed fill:#ffb6c1,stroke:#333
+>     classDef skipped fill:#d3d3d3,stroke:#333,stroke-dasharray: 5 5
+--- set task-pup ready rc=0
+
+42c42
+<     task-pup["task-pup: add the pup control to the current dialog<br/>files: src/app/pup-dialog.component.html +2 more"]
+---
+>     task-pup["task-pup: add the pup control to the current dialog<br/>files: src/app/pup-dialog.component.html +2 more"]:::ready
+64c64
+< status: pending
+---
+> status: ready
+=== tests/fixtures/audit/reconciler/merge-promote-downgrade/plan.md
+--- check rc=0
+
+--- ready rc=0
+task-route
+task-worker
+--- tree rc=0
+DAG: 3 tasks · 0 done · 0 running · 0 failed · 0 skipped · 3 pending
+
+[task-route] the recompute route                     · pending
+   │
+   └──→ [task-endpoints-doc] document the endpoint   · pending
+[task-worker] the recompute worker                   · pending
+--- render rc=0
+
+8,10c8,10
+<     task-route["task-route"]
+<     task-worker["task-worker"]
+<     task-endpoints-doc["task-endpoints-doc"]
+---
+>     task-route["task-route: the recompute route<br/>files: apps/api/src/periods/recompute.controller.ts, apps/api/test/recompute.controller.spec.ts"]
+>     task-worker["task-worker: the recompute worker<br/>files: workers/recompute/src/handler.ts, workers/recompute/test/handler.spec.ts"]
+>     task-endpoints-doc["task-endpoints-doc: document the endpoint<br/>files: docs/reference/endpoints.md"]
+11a12,17
+> 
+>     classDef done fill:#90ee90,stroke:#333
+>     classDef running fill:#87ceeb,stroke:#333
+>     classDef ready fill:#fffacd,stroke:#333
+>     classDef failed fill:#ffb6c1,stroke:#333
+>     classDef skipped fill:#d3d3d3,stroke:#333,stroke-dasharray: 5 5
+--- set task-route ready rc=0
+
+8c8
+<     task-route["task-route: the recompute route<br/>files: apps/api/src/periods/recompute.controller.ts, apps/api/test/recompute.controller.spec.ts"]
+---
+>     task-route["task-route: the recompute route<br/>files: apps/api/src/periods/recompute.controller.ts, apps/api/test/recompute.controller.spec.ts"]:::ready
+30c30
+< status: pending
+---
+> status: ready
+=== tests/fixtures/audit/should-defer/verifiability-regression-guard.md
+--- check rc=1
+plan-state: format: no mermaid block (run: plan-state render)
+--- ready rc=0
+task-pin
+--- tree rc=0
+DAG: 2 tasks · 0 done · 0 running · 0 failed · 0 skipped · 2 pending
+
+[task-pin] pin the parser to 2.x                     · pending
+   │
+   └──→ [task-migrate] migrate the call sites        · pending
+--- render rc=0
+
+0a1,13
+> ```mermaid
+> flowchart TD
+>     task-pin["task-pin: pin the parser to 2.x<br/>files: package.json, pnpm-lock.yaml"]
+>     task-migrate["task-migrate: migrate the call sites<br/>files: src/parse/classify.ts, test/parse/classify.spec.ts"]
+>     task-pin --> task-migrate
+> 
+>     classDef done fill:#90ee90,stroke:#333
+>     classDef running fill:#87ceeb,stroke:#333
+>     classDef ready fill:#fffacd,stroke:#333
+>     classDef failed fill:#ffb6c1,stroke:#333
+>     classDef skipped fill:#d3d3d3,stroke:#333,stroke-dasharray: 5 5
+> ```
+> 
+--- set task-pin ready rc=0
+
+3c3
+<     task-pin["task-pin: pin the parser to 2.x<br/>files: package.json, pnpm-lock.yaml"]
+---
+>     task-pin["task-pin: pin the parser to 2.x<br/>files: package.json, pnpm-lock.yaml"]:::ready
+75c75
+< status: pending
+---
+> status: ready
+=== tests/fixtures/audit/should-flag/ambiguity-plan-unfalsifiable-requirement.md
+--- check rc=1
+plan-state: format: no mermaid block (run: plan-state render)
+--- ready rc=0
+task-score
+--- tree rc=0
+DAG: 2 tasks · 0 done · 0 running · 0 failed · 0 skipped · 2 pending
+
+[task-score] score and flag                          · pending
+   │
+   └──→ [task-escalate] escalate flagged posts       · pending
+--- render rc=0
+
+0a1,13
+> ```mermaid
+> flowchart TD
+>     task-score["task-score: score and flag<br/>files: src/moderation/score.ts, test/moderation/score.spec.ts"]
+>     task-escalate["task-escalate: escalate flagged posts<br/>files: src/moderation/queue.ts, test/moderation/queue.spec.ts"]
+>     task-score --> task-escalate
+> 
+>     classDef done fill:#90ee90,stroke:#333
+>     classDef running fill:#87ceeb,stroke:#333
+>     classDef ready fill:#fffacd,stroke:#333
+>     classDef failed fill:#ffb6c1,stroke:#333
+>     classDef skipped fill:#d3d3d3,stroke:#333,stroke-dasharray: 5 5
+> ```
+> 
+--- set task-score ready rc=0
+
+3c3
+<     task-score["task-score: score and flag<br/>files: src/moderation/score.ts, test/moderation/score.spec.ts"]
+---
+>     task-score["task-score: score and flag<br/>files: src/moderation/score.ts, test/moderation/score.spec.ts"]:::ready
+97c97
+< status: pending
+---
+> status: ready
+=== tests/fixtures/audit/should-flag/context-sufficiency-bare-pointer.md
+--- check rc=1
+plan-state: format: no mermaid block (run: plan-state render)
+--- ready rc=0
+task-normalize
+--- tree rc=0
+DAG: 2 tasks · 0 done · 0 running · 0 failed · 0 skipped · 2 pending
+
+[task-normalize] the normalizer                      · pending
+   │
+   └──→ [task-adapters] the adapters                 · pending
+--- render rc=0
+
+0a1,13
+> ```mermaid
+> flowchart TD
+>     task-normalize["task-normalize: the normalizer<br/>files: src/feeds/normalize.ts, test/feeds/normalize.spec.ts"]
+>     task-adapters["task-adapters: the adapters<br/>files: src/feeds/csv.adapter.ts"]
+>     task-normalize --> task-adapters
+> 
+>     classDef done fill:#90ee90,stroke:#333
+>     classDef running fill:#87ceeb,stroke:#333
+>     classDef ready fill:#fffacd,stroke:#333
+>     classDef failed fill:#ffb6c1,stroke:#333
+>     classDef skipped fill:#d3d3d3,stroke:#333,stroke-dasharray: 5 5
+> ```
+> 
+--- set task-normalize ready rc=0
+
+3c3
+<     task-normalize["task-normalize: the normalizer<br/>files: src/feeds/normalize.ts, test/feeds/normalize.spec.ts"]
+---
+>     task-normalize["task-normalize: the normalizer<br/>files: src/feeds/normalize.ts, test/feeds/normalize.spec.ts"]:::ready
+99c99
+< status: pending
+---
+> status: ready
+=== tests/fixtures/audit/should-flag/coverage-requirement-no-owner.md
+--- check rc=1
+plan-state: format: no mermaid block (run: plan-state render)
+--- ready rc=0
+task-schema
+--- tree rc=0
+DAG: 3 tasks · 0 done · 0 running · 0 failed · 0 skipped · 3 pending
+
+[task-schema] add the column                         · pending
+   │
+   ├──→ [task-route] soft-delete the route           · pending
+   └──→ [task-list] filter the list                  · pending
+--- render rc=0
+
+0a1,15
+> ```mermaid
+> flowchart TD
+>     task-schema["task-schema: add the column<br/>files: db/migrations/0044_exports_deleted_at.sql"]
+>     task-route["task-route: soft-delete the route<br/>files: src/exports/exports.controller.ts +2 more"]
+>     task-list["task-list: filter the list<br/>files: src/exports/exports.query.ts, test/exports.query.spec.ts"]
+>     task-schema --> task-route
+>     task-schema --> task-list
+> 
+>     classDef done fill:#90ee90,stroke:#333
+>     classDef running fill:#87ceeb,stroke:#333
+>     classDef ready fill:#fffacd,stroke:#333
+>     classDef failed fill:#ffb6c1,stroke:#333
+>     classDef skipped fill:#d3d3d3,stroke:#333,stroke-dasharray: 5 5
+> ```
+> 
+--- set task-schema ready rc=0
+
+3c3
+<     task-schema["task-schema: add the column<br/>files: db/migrations/0044_exports_deleted_at.sql"]
+---
+>     task-schema["task-schema: add the column<br/>files: db/migrations/0044_exports_deleted_at.sql"]:::ready
+88c88
+< status: pending
+---
+> status: ready
+=== tests/fixtures/audit/should-flag/dag-integrity-parallel-file-race.md
+--- check rc=1
+plan-state: rule 4: task-b and task-c both declare src/schema.ts with no depends_on path between them
+--- ready rc=0
+task-a
+task-b
+task-c
+task-d
+--- tree rc=0
+DAG: 5 tasks · 0 done · 0 running · 0 failed · 0 skipped · 5 pending
+
+[task-a] config constants                            · pending
+   │
+   └──→ [task-e] document the thresholds             · pending
+[task-b] rule type                                   · pending
+[task-c] period type                                 · pending
+[task-d] evaluator                                   · pending
+--- render rc=0
+
+36,40c36,40
+<     task-a["task-a: config"]
+<     task-b["task-b: rule type"]
+<     task-c["task-c: period type"]
+<     task-d["task-d: evaluator"]
+<     task-e["task-e: docs"]
+---
+>     task-a["task-a: config constants<br/>files: src/config.ts"]
+>     task-b["task-b: rule type<br/>files: src/schema.ts"]
+>     task-c["task-c: period type<br/>files: src/schema.ts"]
+>     task-d["task-d: evaluator<br/>files: src/evaluate.ts"]
+>     task-e["task-e: document the thresholds<br/>files: docs/thresholds.md"]
+41a42,47
+> 
+>     classDef done fill:#90ee90,stroke:#333
+>     classDef running fill:#87ceeb,stroke:#333
+>     classDef ready fill:#fffacd,stroke:#333
+>     classDef failed fill:#ffb6c1,stroke:#333
+>     classDef skipped fill:#d3d3d3,stroke:#333,stroke-dasharray: 5 5
+--- set task-a ready rc=0
+
+36c36
+<     task-a["task-a: config constants<br/>files: src/config.ts"]
+---
+>     task-a["task-a: config constants<br/>files: src/config.ts"]:::ready
+63c63
+< status: pending
+---
+> status: ready
+=== tests/fixtures/audit/should-flag/verifiability-absence-passes-on-crash.md
+--- check rc=0
+
+--- ready rc=0
+task-skip
+task-legacy
+task-toast
+--- tree rc=0
+DAG: 3 tasks · 0 done · 0 running · 0 failed · 0 skipped · 3 pending
+
+[task-skip] skip path writes nothing                 · pending
+[task-legacy] leave the legacy dialog alone          · pending
+[task-toast] failure toast                           · pending
+--- render rc=0
+
+41,43c41,49
+<     task-skip["task-skip: skip path"]
+<     task-legacy["task-legacy: leave legacy dialog alone"]
+<     task-toast["task-toast: failure toast"]
+---
+>     task-skip["task-skip: skip path writes nothing<br/>files: src/app/pup-dialog.component.ts"]
+>     task-legacy["task-legacy: leave the legacy dialog alone<br/>files: src/app/legacy-dialog.component.ts"]
+>     task-toast["task-toast: failure toast<br/>files: src/app/pup-launcher.service.ts"]
+> 
+>     classDef done fill:#90ee90,stroke:#333
+>     classDef running fill:#87ceeb,stroke:#333
+>     classDef ready fill:#fffacd,stroke:#333
+>     classDef failed fill:#ffb6c1,stroke:#333
+>     classDef skipped fill:#d3d3d3,stroke:#333,stroke-dasharray: 5 5
+--- set task-skip ready rc=0
+
+41c41
+<     task-skip["task-skip: skip path writes nothing<br/>files: src/app/pup-dialog.component.ts"]
+---
+>     task-skip["task-skip: skip path writes nothing<br/>files: src/app/pup-dialog.component.ts"]:::ready
+65c65
+< status: pending
+---
+> status: ready
+=== tests/fixtures/audit/should-pass/coverage-complete-no-overbuild.md
+--- check rc=1
+plan-state: format: no mermaid block (run: plan-state render)
+--- ready rc=0
+task-schema
+--- tree rc=0
+DAG: 3 tasks · 0 done · 0 running · 0 failed · 0 skipped · 3 pending
+
+[task-schema] endpoints and attempts tables          · pending
+   │
+   ├──→ [task-worker] sign and deliver               · pending
+   └──→ [task-api] list attempts                     · pending
+--- render rc=0
+
+0a1,15
+> ```mermaid
+> flowchart TD
+>     task-schema["task-schema: endpoints and attempts tables<br/>files: db/migrations/0071_webhook_endpoints.sql, db/migrations/0072_webhook_attempts.sql"]
+>     task-worker["task-worker: sign and deliver<br/>files: src/delivery/deliver.ts +3 more"]
+>     task-api["task-api: list attempts<br/>files: src/webhooks/attempts.controller.ts, test/webhooks/attempts.controller.spec.ts"]
+>     task-schema --> task-worker
+>     task-schema --> task-api
+> 
+>     classDef done fill:#90ee90,stroke:#333
+>     classDef running fill:#87ceeb,stroke:#333
+>     classDef ready fill:#fffacd,stroke:#333
+>     classDef failed fill:#ffb6c1,stroke:#333
+>     classDef skipped fill:#d3d3d3,stroke:#333,stroke-dasharray: 5 5
+> ```
+> 
+--- set task-schema ready rc=0
+
+3c3
+<     task-schema["task-schema: endpoints and attempts tables<br/>files: db/migrations/0071_webhook_endpoints.sql, db/migrations/0072_webhook_attempts.sql"]
+---
+>     task-schema["task-schema: endpoints and attempts tables<br/>files: db/migrations/0071_webhook_endpoints.sql, db/migrations/0072_webhook_attempts.sql"]:::ready
+86c86
+< status: pending
+---
+> status: ready
+=== tests/fixtures/contracts/should-pass/clean-explicit-contracts-task.md
+--- check rc=0
+
+--- ready rc=0
+task-contracts
+--- tree rc=0
+DAG: 3 tasks · 0 done · 0 running · 0 failed · 0 skipped · 3 pending
+
+[task-contracts] define shared claim types           · pending
+   │
+   ├──→ [task-ingestion] ingest claims               · pending
+   └──→ [task-processor] process claims              · pending
+--- render rc=0
+
+22d21
+<     classDef ready fill:#fffacd,stroke:#333
+23a23
+>     classDef ready fill:#fffacd,stroke:#333
+--- set task-contracts ready rc=0
+
+15c15
+<     task-contracts["task-contracts: define shared claim types<br/>files: src/contracts/claim.ts"]
+---
+>     task-contracts["task-contracts: define shared claim types<br/>files: src/contracts/claim.ts"]:::ready
+41c41
+< status: pending
+---
+> status: ready
+=== tests/fixtures/contracts/should-pass/clean-implicit-sequencing.md
+--- check rc=0
+
+--- ready rc=0
+task-definer
+--- tree rc=0
+DAG: 2 tasks · 0 done · 0 running · 0 failed · 0 skipped · 2 pending
+
+[task-definer] define order types                    · pending
+   │
+   └──→ [task-consumer] fulfill orders               · pending
+--- render rc=0
+
+20d19
+<     classDef ready fill:#fffacd,stroke:#333
+21a21
+>     classDef ready fill:#fffacd,stroke:#333
+--- set task-definer ready rc=0
+
+15c15
+<     task-definer["task-definer: define order types<br/>files: src/contracts/order.ts"]
+---
+>     task-definer["task-definer: define order types<br/>files: src/contracts/order.ts"]:::ready
+39c39
+< status: pending
+---
+> status: ready
+=== tests/fixtures/contracts/should-pass/clean-no-shared-contracts.md
+--- check rc=0
+
+--- ready rc=0
+task-users
+task-products
+task-reviews
+--- tree rc=0
+DAG: 3 tasks · 0 done · 0 running · 0 failed · 0 skipped · 3 pending
+
+[task-users] user module                             · pending
+[task-products] product module                       · pending
+[task-reviews] review module                         · pending
+--- render rc=0
+
+20d19
+<     classDef ready fill:#fffacd,stroke:#333
+21a21
+>     classDef ready fill:#fffacd,stroke:#333
+--- set task-users ready rc=0
+
+15c15
+<     task-users["task-users: user module<br/>files: src/users/types.ts"]
+---
+>     task-users["task-users: user module<br/>files: src/users/types.ts"]:::ready
+39c39
+< status: pending
+---
+> status: ready
+=== tests/fixtures/contracts/should-pass/clean-pre-existing-contracts.md
+--- check rc=0
+
+--- ready rc=0
+task-adjudicator
+task-reporter
+--- tree rc=0
+DAG: 2 tasks · 0 done · 0 running · 0 failed · 0 skipped · 2 pending
+
+[task-adjudicator] adjudicate claims                 · pending
+[task-reporter] report claim outcomes                · pending
+--- render rc=0
+
+19d18
+<     classDef ready fill:#fffacd,stroke:#333
+20a20
+>     classDef ready fill:#fffacd,stroke:#333
+--- set task-adjudicator ready rc=0
+
+15c15
+<     task-adjudicator["task-adjudicator: adjudicate claims<br/>files: src/adjudication/adjudicate.ts"]
+---
+>     task-adjudicator["task-adjudicator: adjudicate claims<br/>files: src/adjudication/adjudicate.ts"]:::ready
+38c38
+< status: pending
+---
+> status: ready
+=== tests/fixtures/contracts/should-pass/h10-renamed-but-wired.md
+--- check rc=0
+
+--- ready rc=0
+task-state
+--- tree rc=0
+DAG: 2 tasks · 0 done · 0 running · 0 failed · 0 skipped · 2 pending
+
+[task-state] app state                               · pending
+   │
+   └──→ [task-component] my-tasks page               · pending
+--- render rc=0
+
+21d20
+<     classDef ready fill:#fffacd,stroke:#333
+22a22
+>     classDef ready fill:#fffacd,stroke:#333
+--- set task-state ready rc=0
+
+16c16
+<     task-state["task-state: app state<br/>files: src/state/app-state.ts"]
+---
+>     task-state["task-state: app state<br/>files: src/state/app-state.ts"]:::ready
+44c44
+< status: pending
+---
+> status: ready
+=== tests/fixtures/contracts/should-pass/h11-checksum-criteria.md
+--- check rc=0
+
+--- ready rc=0
+task-schema
+--- tree rc=0
+DAG: 1 tasks · 0 done · 0 running · 0 failed · 0 skipped · 1 pending
+
+[task-schema] export schema module                   · pending
+--- render rc=0
+
+19d18
+<     classDef ready fill:#fffacd,stroke:#333
+20a20
+>     classDef ready fill:#fffacd,stroke:#333
+--- set task-schema ready rc=0
+
+16c16
+<     task-schema["task-schema: export schema module<br/>files: src/schema/index.ts"]
+---
+>     task-schema["task-schema: export schema module<br/>files: src/schema/index.ts"]:::ready
+42c42
+< status: pending
+---
+> status: ready
+=== tests/fixtures/contracts/should-pass/h9-transitive-ok.md
+--- check rc=0
+
+--- ready rc=0
+task-a
+--- tree rc=0
+DAG: 3 tasks · 0 done · 0 running · 0 failed · 0 skipped · 3 pending
+
+[task-a] define pipeline types                       · pending
+   │
+   └──→ [task-b] build pipeline stages               · pending
+        │
+        └──→ [task-c] run pipeline                   · pending
+--- render rc=0
+
+22d21
+<     classDef ready fill:#fffacd,stroke:#333
+23a23
+>     classDef ready fill:#fffacd,stroke:#333
+--- set task-a ready rc=0
+
+15c15
+<     task-a["task-a: define pipeline types<br/>files: src/pipeline/types.ts"]
+---
+>     task-a["task-a: define pipeline types<br/>files: src/pipeline/types.ts"]:::ready
+41c41
+< status: pending
+---
+> status: ready
+=== tests/fixtures/contracts/should-pass/s11-shared-named-schema.md
+--- check rc=0
+
+--- ready rc=0
+task-contracts
+--- tree rc=0
+DAG: 3 tasks · 0 done · 0 running · 0 failed · 0 skipped · 3 pending
+
+[task-contracts] shared contract types               · pending
+   │
+   ├──→ [task-api] list tasks endpoint               · pending
+   └──→ [task-ui] task list page                     · pending
+--- render rc=0
+
+23d22
+<     classDef ready fill:#fffacd,stroke:#333
+24a24
+>     classDef ready fill:#fffacd,stroke:#333
+--- set task-contracts ready rc=0
+
+16c16
+<     task-contracts["task-contracts: shared contract types<br/>files: src/contracts/tasks.ts"]
+---
+>     task-contracts["task-contracts: shared contract types<br/>files: src/contracts/tasks.ts"]:::ready
+50c50
+< status: pending
+---
+> status: ready
+=== tests/fixtures/contracts/should-pass/s8-schema-file-exempt.md
+--- check rc=0
+
+--- ready rc=0
+task-proto
+--- tree rc=0
+DAG: 2 tasks · 0 done · 0 running · 0 failed · 0 skipped · 2 pending
+
+[task-proto] define gRPC schema                      · pending
+   │
+   └──→ [task-server] implement gRPC server          · pending
+--- render rc=0
+
+20d19
+<     classDef ready fill:#fffacd,stroke:#333
+21a21
+>     classDef ready fill:#fffacd,stroke:#333
+--- set task-proto ready rc=0
+
+15c15
+<     task-proto["task-proto: define gRPC schema<br/>files: api/billing.proto"]
+---
+>     task-proto["task-proto: define gRPC schema<br/>files: api/billing.proto"]:::ready
+39c39
+< status: pending
+---
+> status: ready
+=== tests/fixtures/contracts/should-refuse/h10-missing-producer.md
+--- check rc=0
+
+--- ready rc=0
+task-state
+--- tree rc=0
+DAG: 2 tasks · 0 done · 0 running · 0 failed · 0 skipped · 2 pending
+
+[task-state] app state                               · pending
+   │
+   └──→ [task-component] my-tasks page               · pending
+--- render rc=0
+
+27d26
+<     classDef ready fill:#fffacd,stroke:#333
+28a28
+>     classDef ready fill:#fffacd,stroke:#333
+--- set task-state ready rc=0
+
+22c22
+<     task-state["task-state: app state<br/>files: src/state/app-state.ts"]
+---
+>     task-state["task-state: app state<br/>files: src/state/app-state.ts"]:::ready
+49c49
+< status: pending
+---
+> status: ready
+=== tests/fixtures/contracts/should-refuse/h11-bare-spec-pointer.md
+--- check rc=0
+
+--- ready rc=0
+task-schema
+--- tree rc=0
+DAG: 1 tasks · 0 done · 0 running · 0 failed · 0 skipped · 1 pending
+
+[task-schema] export schema module                   · pending
+--- render rc=0
+
+23d22
+<     classDef ready fill:#fffacd,stroke:#333
+24a24
+>     classDef ready fill:#fffacd,stroke:#333
+--- set task-schema ready rc=0
+
+20c20
+<     task-schema["task-schema: export schema module<br/>files: src/schema/index.ts"]
+---
+>     task-schema["task-schema: export schema module<br/>files: src/schema/index.ts"]:::ready
+44c44
+< status: pending
+---
+> status: ready
+=== tests/fixtures/contracts/should-refuse/h9-missing-edge.md
+--- check rc=0
+
+--- ready rc=0
+task-a
+task-b
+--- tree rc=0
+DAG: 2 tasks · 0 done · 0 running · 0 failed · 0 skipped · 2 pending
+
+[task-a] define claim type                           · pending
+[task-b] process claims                              · pending
+--- render rc=0
+
+25d24
+<     classDef ready fill:#fffacd,stroke:#333
+26a26
+>     classDef ready fill:#fffacd,stroke:#333
+--- set task-a ready rc=0
+
+21c21
+<     task-a["task-a: define claim type<br/>files: src/contracts/claim.ts"]
+---
+>     task-a["task-a: define claim type<br/>files: src/contracts/claim.ts"]:::ready
+44c44
+< status: pending
+---
+> status: ready
+=== tests/fixtures/contracts/should-refuse/h9-mutual-reference.md
+--- check rc=0
+
+--- ready rc=0
+task-a
+task-b
+--- tree rc=0
+DAG: 2 tasks · 0 done · 0 running · 0 failed · 0 skipped · 2 pending
+
+[task-a] define foo handler                          · pending
+[task-b] define bar handler                          · pending
+--- render rc=0
+
+30d29
+<     classDef ready fill:#fffacd,stroke:#333
+31a31
+>     classDef ready fill:#fffacd,stroke:#333
+--- set task-a ready rc=0
+
+26c26
+<     task-a["task-a: define foo handler<br/>files: src/foo/foo.ts"]
+---
+>     task-a["task-a: define foo handler<br/>files: src/foo/foo.ts"]:::ready
+49c49
+< status: pending
+---
+> status: ready
+=== tests/fixtures/contracts/should-warn/s11-unanchored-contract.md
+--- check rc=0
+
+--- ready rc=0
+task-api
+--- tree rc=0
+DAG: 2 tasks · 0 done · 0 running · 0 failed · 0 skipped · 2 pending
+
+[task-api] list tasks endpoint                       · pending
+   │
+   └──→ [task-ui] task list page                     · pending
+--- render rc=0
+
+25d24
+<     classDef ready fill:#fffacd,stroke:#333
+26a26
+>     classDef ready fill:#fffacd,stroke:#333
+--- set task-api ready rc=0
+
+20c20
+<     task-api["task-api: list tasks endpoint<br/>files: src/api/tasks.ts"]
+---
+>     task-api["task-api: list tasks endpoint<br/>files: src/api/tasks.ts"]:::ready
+55c55
+< status: pending
+---
+> status: ready
+=== tests/fixtures/contracts/should-warn/s8-convention-exists-violated.md
+--- check rc=0
+
+--- ready rc=0
+task-processor
+--- tree rc=0
+DAG: 1 tasks · 0 done · 0 running · 0 failed · 0 skipped · 1 pending
+
+[task-processor] define and process claims           · pending
+--- render rc=0
+
+24d23
+<     classDef ready fill:#fffacd,stroke:#333
+25a25
+>     classDef ready fill:#fffacd,stroke:#333
+--- set task-processor ready rc=0
+
+21c21
+<     task-processor["task-processor: define and process claims<br/>files: src/business/processor.ts"]
+---
+>     task-processor["task-processor: define and process claims<br/>files: src/business/processor.ts"]:::ready
+45c45
+< status: pending
+---
+> status: ready
+=== tests/fixtures/contracts/should-warn/s8-no-convention-mixed-concerns.md
+--- check rc=0
+
+--- ready rc=0
+task-ingest
+--- tree rc=0
+DAG: 1 tasks · 0 done · 0 running · 0 failed · 0 skipped · 1 pending
+
+[task-ingest] fetch raw claims                       · pending
+--- render rc=0
+
+24d23
+<     classDef ready fill:#fffacd,stroke:#333
+25a25
+>     classDef ready fill:#fffacd,stroke:#333
+--- set task-ingest ready rc=0
+
+21c21
+<     task-ingest["task-ingest: fetch raw claims<br/>files: src/ingest/fetcher.ts"]
+---
+>     task-ingest["task-ingest: fetch raw claims<br/>files: src/ingest/fetcher.ts"]:::ready
+45c45
+< status: pending
+---
+> status: ready
+=== tests/fixtures/prompt-input-delivery/should-pass/s18-section-reads-delivered-field.md
+--- check rc=0
+
+--- ready rc=0
+task-review-checks
+--- tree rc=0
+DAG: 1 tasks · 0 done · 0 running · 0 failed · 0 skipped · 1 pending
+
+[task-review-checks] reviewer acts on checks         · pending
+--- render rc=0
+
+19d18
+<     classDef ready fill:#fffacd,stroke:#333
+20a20
+>     classDef ready fill:#fffacd,stroke:#333
+--- set task-review-checks ready rc=0
+
+16c16
+<     task-review-checks["task-review-checks: reviewer acts on checks<br/>files: prompts/reviewer-prompt.md"]
+---
+>     task-review-checks["task-review-checks: reviewer acts on checks<br/>files: prompts/reviewer-prompt.md"]:::ready
+58c58
+< status: pending
+---
+> status: ready
+=== tests/fixtures/prompt-input-delivery/should-warn/s18-section-reads-undelivered-field.md
+--- check rc=0
+
+--- ready rc=0
+task-review-checks
+--- tree rc=0
+DAG: 1 tasks · 0 done · 0 running · 0 failed · 0 skipped · 1 pending
+
+[task-review-checks] reviewer acts on checks         · pending
+--- render rc=0
+
+22d21
+<     classDef ready fill:#fffacd,stroke:#333
+23a23
+>     classDef ready fill:#fffacd,stroke:#333
+--- set task-review-checks ready rc=0
+
+19c19
+<     task-review-checks["task-review-checks: reviewer acts on checks<br/>files: prompts/reviewer-prompt.md"]
+---
+>     task-review-checks["task-review-checks: reviewer acts on checks<br/>files: prompts/reviewer-prompt.md"]:::ready
+62c62
+< status: pending
+---
+> status: ready
+=== tests/fixtures/review-mode/should-pass/clean-hybrid.md
+--- check rc=0
+
+--- ready rc=0
+task-1
+--- tree rc=0
+DAG: 1 tasks · 0 done · 0 running · 0 failed · 0 skipped · 1 pending
+
+[task-1] add helper                                  · pending
+--- render rc=0
+
+14d13
+<     classDef ready fill:#fffacd,stroke:#333
+15a15
+>     classDef ready fill:#fffacd,stroke:#333
+--- set task-1 ready rc=0
+
+11c11
+<     task-1["task-1: add helper<br/>files: src/util/clamp.ts"]
+---
+>     task-1["task-1: add helper<br/>files: src/util/clamp.ts"]:::ready
+32c32
+< status: pending
+---
+> status: ready
+=== tests/fixtures/review-mode/should-pass/clean-no-review-mode.md
+--- check rc=0
+
+--- ready rc=0
+task-1
+--- tree rc=0
+DAG: 1 tasks · 0 done · 0 running · 0 failed · 0 skipped · 1 pending
+
+[task-1] add helper                                  · pending
+--- render rc=0
+
+13d12
+<     classDef ready fill:#fffacd,stroke:#333
+14a14
+>     classDef ready fill:#fffacd,stroke:#333
+--- set task-1 ready rc=0
+
+10c10
+<     task-1["task-1: add helper<br/>files: src/util/clamp.ts"]
+---
+>     task-1["task-1: add helper<br/>files: src/util/clamp.ts"]:::ready
+31c31
+< status: pending
+---
+> status: ready
+=== tests/fixtures/review-mode/should-pass/clean-per-task-merged.md
+--- check rc=0
+
+--- ready rc=0
+task-1
+--- tree rc=0
+DAG: 1 tasks · 0 done · 0 running · 0 failed · 0 skipped · 1 pending
+
+[task-1] add helper                                  · pending
+--- render rc=0
+
+13d12
+<     classDef ready fill:#fffacd,stroke:#333
+14a14
+>     classDef ready fill:#fffacd,stroke:#333
+--- set task-1 ready rc=0
+
+10c10
+<     task-1["task-1: add helper<br/>files: src/util/clamp.ts"]
+---
+>     task-1["task-1: add helper<br/>files: src/util/clamp.ts"]:::ready
+31c31
+< status: pending
+---
+> status: ready
+=== tests/fixtures/review-mode/should-pass/clean-plan-level-merged.md
+--- check rc=0
+
+--- ready rc=0
+task-1
+--- tree rc=0
+DAG: 1 tasks · 0 done · 0 running · 0 failed · 0 skipped · 1 pending
+
+[task-1] add helper                                  · pending
+--- render rc=0
+
+14d13
+<     classDef ready fill:#fffacd,stroke:#333
+15a15
+>     classDef ready fill:#fffacd,stroke:#333
+--- set task-1 ready rc=0
+
+11c11
+<     task-1["task-1: add helper<br/>files: src/util/clamp.ts"]
+---
+>     task-1["task-1: add helper<br/>files: src/util/clamp.ts"]:::ready
+32c32
+< status: pending
+---
+> status: ready
+=== tests/fixtures/review-mode/should-refuse/bad-plan-default-typo.md
+--- check rc=0
+
+--- ready rc=0
+task-1
+--- tree rc=0
+DAG: 1 tasks · 0 done · 0 running · 0 failed · 0 skipped · 1 pending
+
+[task-1] add helper                                  · pending
+--- render rc=0
+
+14d13
+<     classDef ready fill:#fffacd,stroke:#333
+15a15
+>     classDef ready fill:#fffacd,stroke:#333
+--- set task-1 ready rc=0
+
+11c11
+<     task-1["task-1: add helper<br/>files: src/util/clamp.ts"]
+---
+>     task-1["task-1: add helper<br/>files: src/util/clamp.ts"]:::ready
+32c32
+< status: pending
+---
+> status: ready
+=== tests/fixtures/review-mode/should-refuse/bad-task-review-mode-typo.md
+--- check rc=1
+plan-state: rule 9: task-1 review_mode is combined
+--- ready rc=0
+task-1
+--- tree rc=0
+DAG: 1 tasks · 0 done · 0 running · 0 failed · 0 skipped · 1 pending
+
+[task-1] add helper                                  · pending
+--- render rc=0
+
+13d12
+<     classDef ready fill:#fffacd,stroke:#333
+14a14
+>     classDef ready fill:#fffacd,stroke:#333
+--- set task-1 ready rc=0
+
+10c10
+<     task-1["task-1: add helper<br/>files: src/util/clamp.ts"]
+---
+>     task-1["task-1: add helper<br/>files: src/util/clamp.ts"]:::ready
+31c31
+< status: pending
+---
+> status: ready
+=== tests/fixtures/review-mode/should-warn/s10-docs-only-no-merged.md
+--- check rc=0
+
+--- ready rc=0
+task-1
+--- tree rc=0
+DAG: 1 tasks · 0 done · 0 running · 0 failed · 0 skipped · 1 pending
+
+[task-1] update usage docs                           · pending
+--- render rc=0
+
+13d12
+<     classDef ready fill:#fffacd,stroke:#333
+14a14
+>     classDef ready fill:#fffacd,stroke:#333
+--- set task-1 ready rc=0
+
+10c10
+<     task-1["task-1: update usage docs<br/>files: docs/usage.md"]
+---
+>     task-1["task-1: update usage docs<br/>files: docs/usage.md"]:::ready
+31c31
+< status: pending
+---
+> status: ready
+=== tests/fixtures/review-mode/should-warn/s10-fixture-only-no-merged.md
+--- check rc=0
+
+--- ready rc=0
+task-1
+--- tree rc=0
+DAG: 1 tasks · 0 done · 0 running · 0 failed · 0 skipped · 1 pending
+
+[task-1] add helper                                  · pending
+--- render rc=0
+
+13d12
+<     classDef ready fill:#fffacd,stroke:#333
+14a14
+>     classDef ready fill:#fffacd,stroke:#333
+--- set task-1 ready rc=0
+
+10c10
+<     task-1["task-1: add helper<br/>files: tests/data/sample.json"]
+---
+>     task-1["task-1: add helper<br/>files: tests/data/sample.json"]:::ready
+31c31
+< status: pending
+---
+> status: ready
+=== tests/fixtures/review-mode/should-warn/s10-mechanical-but-security.md
+--- check rc=0
+
+--- ready rc=0
+task-1
+--- tree rc=0
+DAG: 1 tasks · 0 done · 0 running · 0 failed · 0 skipped · 1 pending
+
+[task-1] rename session field                        · pending
+--- render rc=0
+
+13d12
+<     classDef ready fill:#fffacd,stroke:#333
+14a14
+>     classDef ready fill:#fffacd,stroke:#333
+--- set task-1 ready rc=0
+
+10c10
+<     task-1["task-1: rename session field<br/>files: src/auth/session.ts"]
+---
+>     task-1["task-1: rename session field<br/>files: src/auth/session.ts"]:::ready
+31c31
+< status: pending
+---
+> status: ready
+=== tests/fixtures/schema/should-refuse/bad-default-implementer-typo.md
+--- check rc=0
+
+--- ready rc=0
+task-1
+--- tree rc=0
+DAG: 1 tasks · 0 done · 0 running · 0 failed · 0 skipped · 1 pending
+
+[task-1] add helper                                  · pending
+--- render rc=0
+
+14d13
+<     classDef ready fill:#fffacd,stroke:#333
+15a15
+>     classDef ready fill:#fffacd,stroke:#333
+--- set task-1 ready rc=0
+
+11c11
+<     task-1["task-1: add helper<br/>files: src/util/clamp.ts"]
+---
+>     task-1["task-1: add helper<br/>files: src/util/clamp.ts"]:::ready
+38c38
+< status: pending
+---
+> status: ready
+=== tests/fixtures/schema/should-refuse/bad-spec-unresolvable.md
+--- check rc=0
+
+--- ready rc=0
+task-1
+--- tree rc=0
+DAG: 1 tasks · 0 done · 0 running · 0 failed · 0 skipped · 1 pending
+
+[task-1] add helper                                  · pending
+--- render rc=0
+
+14d13
+<     classDef ready fill:#fffacd,stroke:#333
+15a15
+>     classDef ready fill:#fffacd,stroke:#333
+--- set task-1 ready rc=0
+
+11c11
+<     task-1["task-1: add helper<br/>files: src/util/clamp.ts"]
+---
+>     task-1["task-1: add helper<br/>files: src/util/clamp.ts"]:::ready
+37c37
+< status: pending
+---
+> status: ready
+=== tests/fixtures/tiers/should-pass/clean-hybrid.md
+--- check rc=0
+
+--- ready rc=0
+task-1
+--- tree rc=0
+DAG: 1 tasks · 0 done · 0 running · 0 failed · 0 skipped · 1 pending
+
+[task-1] add helper                                  · pending
+--- render rc=0
+
+14d13
+<     classDef ready fill:#fffacd,stroke:#333
+15a15
+>     classDef ready fill:#fffacd,stroke:#333
+--- set task-1 ready rc=0
+
+11c11
+<     task-1["task-1: add helper<br/>files: src/util/clamp.ts"]
+---
+>     task-1["task-1: add helper<br/>files: src/util/clamp.ts"]:::ready
+32c32
+< status: pending
+---
+> status: ready
+=== tests/fixtures/tiers/should-pass/clean-mixed-tiers.md
+--- check rc=0
+
+--- ready rc=0
+task-1
+--- tree rc=0
+DAG: 2 tasks · 0 done · 0 running · 0 failed · 0 skipped · 2 pending
+
+[task-1] add helper                                  · pending
+   │
+   └──→ [task-2] add consensus                       · pending
+--- render rc=0
+
+15d14
+<     classDef ready fill:#fffacd,stroke:#333
+16a16
+>     classDef ready fill:#fffacd,stroke:#333
+--- set task-1 ready rc=0
+
+10c10
+<     task-1["task-1: add helper<br/>files: src/util/clamp.ts"]
+---
+>     task-1["task-1: add helper<br/>files: src/util/clamp.ts"]:::ready
+33c33
+< status: pending
+---
+> status: ready
+=== tests/fixtures/tiers/should-pass/clean-no-hints.md
+--- check rc=0
+
+--- ready rc=0
+task-1
+--- tree rc=0
+DAG: 1 tasks · 0 done · 0 running · 0 failed · 0 skipped · 1 pending
+
+[task-1] add helper                                  · pending
+--- render rc=0
+
+13d12
+<     classDef ready fill:#fffacd,stroke:#333
+14a14
+>     classDef ready fill:#fffacd,stroke:#333
+--- set task-1 ready rc=0
+
+10c10
+<     task-1["task-1: add helper<br/>files: src/util/clamp.ts"]
+---
+>     task-1["task-1: add helper<br/>files: src/util/clamp.ts"]:::ready
+31c31
+< status: pending
+---
+> status: ready
+=== tests/fixtures/tiers/should-pass/clean-per-task-only.md
+--- check rc=0
+
+--- ready rc=0
+task-1
+--- tree rc=0
+DAG: 1 tasks · 0 done · 0 running · 0 failed · 0 skipped · 1 pending
+
+[task-1] add helper                                  · pending
+--- render rc=0
+
+13d12
+<     classDef ready fill:#fffacd,stroke:#333
+14a14
+>     classDef ready fill:#fffacd,stroke:#333
+--- set task-1 ready rc=0
+
+10c10
+<     task-1["task-1: add helper<br/>files: src/util/clamp.ts"]
+---
+>     task-1["task-1: add helper<br/>files: src/util/clamp.ts"]:::ready
+31c31
+< status: pending
+---
+> status: ready
+=== tests/fixtures/tiers/should-pass/clean-plan-level-only.md
+--- check rc=0
+
+--- ready rc=0
+task-1
+--- tree rc=0
+DAG: 1 tasks · 0 done · 0 running · 0 failed · 0 skipped · 1 pending
+
+[task-1] add helper                                  · pending
+--- render rc=0
+
+15d14
+<     classDef ready fill:#fffacd,stroke:#333
+16a16
+>     classDef ready fill:#fffacd,stroke:#333
+--- set task-1 ready rc=0
+
+12c12
+<     task-1["task-1: add helper<br/>files: src/util/clamp.ts"]
+---
+>     task-1["task-1: add helper<br/>files: src/util/clamp.ts"]:::ready
+33c33
+< status: pending
+---
+> status: ready
+=== tests/fixtures/tiers/should-refuse/bad-hint-type-mismatch.md
+--- check rc=1
+plan-state: rule 7: task-1 quality_reviewer_hint is 0
+--- ready rc=0
+task-1
+--- tree rc=0
+DAG: 1 tasks · 0 done · 0 running · 0 failed · 0 skipped · 1 pending
+
+[task-1] add helper                                  · pending
+--- render rc=0
+
+13d12
+<     classDef ready fill:#fffacd,stroke:#333
+14a14
+>     classDef ready fill:#fffacd,stroke:#333
+--- set task-1 ready rc=0
+
+10c10
+<     task-1["task-1: add helper<br/>files: src/util/clamp.ts"]
+---
+>     task-1["task-1: add helper<br/>files: src/util/clamp.ts"]:::ready
+31c31
+< status: pending
+---
+> status: ready
+=== tests/fixtures/tiers/should-refuse/bad-plan-default-typo.md
+--- check rc=0
+
+--- ready rc=0
+task-1
+--- tree rc=0
+DAG: 1 tasks · 0 done · 0 running · 0 failed · 0 skipped · 1 pending
+
+[task-1] add helper                                  · pending
+--- render rc=0
+
+14d13
+<     classDef ready fill:#fffacd,stroke:#333
+15a15
+>     classDef ready fill:#fffacd,stroke:#333
+--- set task-1 ready rc=0
+
+11c11
+<     task-1["task-1: add helper<br/>files: src/util/clamp.ts"]
+---
+>     task-1["task-1: add helper<br/>files: src/util/clamp.ts"]:::ready
+32c32
+< status: pending
+---
+> status: ready
+=== tests/fixtures/tiers/should-refuse/bad-task-hint-typo.md
+--- check rc=1
+plan-state: rule 7: task-1 model_hint is medium
+--- ready rc=0
+task-1
+--- tree rc=0
+DAG: 1 tasks · 0 done · 0 running · 0 failed · 0 skipped · 1 pending
+
+[task-1] add helper                                  · pending
+--- render rc=0
+
+13d12
+<     classDef ready fill:#fffacd,stroke:#333
+14a14
+>     classDef ready fill:#fffacd,stroke:#333
+--- set task-1 ready rc=0
+
+10c10
+<     task-1["task-1: add helper<br/>files: src/util/clamp.ts"]
+---
+>     task-1["task-1: add helper<br/>files: src/util/clamp.ts"]:::ready
+31c31
+< status: pending
+---
+> status: ready
+=== tests/fixtures/tiers/should-warn/s9-mechanical-no-cheap.md
+--- check rc=0
+
+--- ready rc=0
+task-1
+--- tree rc=0
+DAG: 1 tasks · 0 done · 0 running · 0 failed · 0 skipped · 1 pending
+
+[task-1] update usage docs                           · pending
+--- render rc=0
+
+13d12
+<     classDef ready fill:#fffacd,stroke:#333
+14a14
+>     classDef ready fill:#fffacd,stroke:#333
+--- set task-1 ready rc=0
+
+10c10
+<     task-1["task-1: update usage docs<br/>files: docs/usage.md"]
+---
+>     task-1["task-1: update usage docs<br/>files: docs/usage.md"]:::ready
+31c31
+< status: pending
+---
+> status: ready
+=== tests/fixtures/tiers/should-warn/s9-multi-system-wiring.md
+--- check rc=0
+
+--- ready rc=0
+task-api
+task-ui
+task-jobs
+--- tree rc=0
+DAG: 4 tasks · 0 done · 0 running · 0 failed · 0 skipped · 4 pending
+
+[task-api] api stub                                  · pending
+   │
+   └──→ [task-1] wire three subsystems together      · pending
+[task-ui] ui stub                                    · pending
+   │
+   └──→ [task-1] wire three subsystems together      · pending
+[task-jobs] jobs stub                                · pending
+   │
+   └──→ [task-1] wire three subsystems together      · pending
+--- render rc=0
+
+14d13
+< 
+20d18
+<     classDef ready fill:#fffacd,stroke:#333
+21a20
+>     classDef ready fill:#fffacd,stroke:#333
+--- set task-api ready rc=0
+
+10c10
+<     task-api["task-api: api stub<br/>files: src/api/x.ts"]
+---
+>     task-api["task-api: api stub<br/>files: src/api/x.ts"]:::ready
+37c37
+< status: pending
+---
+> status: ready
+=== tests/fixtures/tiers/should-warn/s9-novelty-phrase.md
+--- check rc=0
+
+--- ready rc=0
+task-1
+--- tree rc=0
+DAG: 1 tasks · 0 done · 0 running · 0 failed · 0 skipped · 1 pending
+
+[task-1] add helper                                  · pending
+--- render rc=0
+
+13d12
+<     classDef ready fill:#fffacd,stroke:#333
+14a14
+>     classDef ready fill:#fffacd,stroke:#333
+--- set task-1 ready rc=0
+
+10c10
+<     task-1["task-1: add helper<br/>files: src/util/clamp.ts"]
+---
+>     task-1["task-1: add helper<br/>files: src/util/clamp.ts"]:::ready
+31c31
+< status: pending
+---
+> status: ready
+=== tests/fixtures/tiers/should-warn/s9-security-no-opus.md
+--- check rc=0
+
+--- ready rc=0
+task-1
+--- tree rc=0
+DAG: 1 tasks · 0 done · 0 running · 0 failed · 0 skipped · 1 pending
+
+[task-1] add helper                                  · pending
+--- render rc=0
+
+13d12
+<     classDef ready fill:#fffacd,stroke:#333
+14a14
+>     classDef ready fill:#fffacd,stroke:#333
+--- set task-1 ready rc=0
+
+10c10
+<     task-1["task-1: add helper<br/>files: src/auth/session.ts"]
+---
+>     task-1["task-1: add helper<br/>files: src/auth/session.ts"]:::ready
+31c31
+< status: pending
+---
+> status: ready
+=== tests/fixtures/visual-verification/should-pass/s16-ui-task-with-owner.md
+--- check rc=0
+
+--- ready rc=0
+task-ui-widget
+--- tree rc=0
+DAG: 2 tasks · 0 done · 0 running · 0 failed · 0 skipped · 2 pending
+
+[task-ui-widget] status widget                       · pending
+   │
+   └──→ [task-visual-verify-status-widget] visual verification — status widget · pending
+--- render rc=0
+
+20d19
+<     classDef ready fill:#fffacd,stroke:#333
+21a21
+>     classDef ready fill:#fffacd,stroke:#333
+--- set task-ui-widget ready rc=0
+
+15c15
+<     task-ui-widget["task-ui-widget: status widget<br/>files: src/ui/status-widget.tsx"]
+---
+>     task-ui-widget["task-ui-widget: status widget<br/>files: src/ui/status-widget.tsx"]:::ready
+40c40
+< status: pending
+---
+> status: ready
+=== tests/fixtures/visual-verification/should-warn/s16-ui-task-no-owner.md
+--- check rc=0
+
+--- ready rc=0
+task-ui-widget
+--- tree rc=0
+DAG: 1 tasks · 0 done · 0 running · 0 failed · 0 skipped · 1 pending
+
+[task-ui-widget] status widget                       · pending
+--- render rc=0
+
+22d21
+<     classDef ready fill:#fffacd,stroke:#333
+23a23
+>     classDef ready fill:#fffacd,stroke:#333
+--- set task-ui-widget ready rc=0
+
+19c19
+<     task-ui-widget["task-ui-widget: status widget<br/>files: src/ui/status-widget.tsx"]
+---
+>     task-ui-widget["task-ui-widget: status widget<br/>files: src/ui/status-widget.tsx"]:::ready
+42c42
+< status: pending
+---
+> status: ready

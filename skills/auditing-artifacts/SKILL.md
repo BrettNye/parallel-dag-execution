@@ -401,6 +401,17 @@ digraph auditing_artifacts {
     `.claude/audit-charter.md` silently — a charter the author didn't agree to is
     one they won't maintain.
 
+## Scoped audit of added tasks
+
+For a plan with checkpoint waves only (`../writing-dag-plans/plan-format.md` §Checkpoint waves). Two trial plans each grew by about a third or more after gate 2, and none of the added tasks was audited. A full gate 2 over a plan half done is the wrong price, so audit only what was added: `/audit-plan <plan> --scope added`.
+
+1. **Scope.** The tasks with `added_after_audit: true`, and the edges they change: their own `depends_on:`, the edges other tasks gained to or from them, and every task whose `files:` they share. Pass the lenses this scope as the diff, with the rest of the plan as read-only context. Done tasks are context, never findings.
+2. **Lenses.** Pick them from the re-audit table in Process step 4, row by row: added tasks re-run `coverage`, `context-sufficiency`, `grounding` and `coherence`; changed `depends_on`/`files:` adds `dag-integrity`. Never fewer than that union, and the user may ask for more.
+3. **Reconcile and record** as for any round: the audit record names the round as `scoped: added` and lists the task ids it covered.
+4. **Mark them.** On a READY verdict, change `added_after_audit: true` to `added_after_audit: audited` on exactly the ids the record lists, then run `plan-state check`. This is the one field the audit writes on a task, and it may be on a task already `done`: it records the audit, not the task's work. On NOT READY leave the field alone; the findings go to the author like any other.
+
+The executor prints a warning at a checkpoint for each task in the wave still marked `true`, and carries on.
+
 ## Fixing findings
 
 Findings are the author's to fix, not this skill's. Two rules when they are fixed:

@@ -281,9 +281,49 @@ Test file: `vault-mcp/tests/unit/scope-hash.test.ts`.
     - `rule 16: test_pass_prefix is empty` (or `test_fail_prefix`)
 17. **`base_sha` shape** — `base_sha`, when present on any task, MUST be 7 to 40 lowercase hex characters. Any other value → `rule 17: <id> base_sha is <value>`.
 
-Rules #7–#17 use the same refusal-message format as rules 1–6.
+18. **Checkpoint waves** — applies only when some task carries `wave:`, `checkpoint:` or `final_gate:` (see §Checkpoint waves). A plan with none of them is checked exactly as before. Refusal lines start `rule 18a:` to `rule 18e:`:
+    - **18a, structure.** Every task has a whole-number `wave` of 1 or more; the plan has 2 to 4 waves, each with tasks; each wave but the last has exactly one `checkpoint: true` task, the last has none and exactly one `final_gate: true` task. `checkpoint` and `final_gate` are `true` or `false`, never both `true`. `target_branch` is set. `wave_branch`, when set, contains `{n}`; `pause_at_checkpoint` is `true` or `false`; `wave_base` and `cut_sha` are 7 to 40 lowercase hex characters, and only a checkpoint has `cut_sha`; `added_after_audit` is `true` or `audited`; `wave_reason`, when present, is not empty. Rules 18b-18e run only when 18a passes.
+    - **18b, one side of every checkpoint.** Every task is upstream or downstream of each checkpoint, never neither, and its `wave` is 1 plus the number of checkpoints upstream of it.
+    - **18c, no single-task wave.** Every wave has at least 2 tasks besides its gate.
+    - **18d, every task reaches its gate.** Every task in wave N has a dependency path to wave N's gate (its checkpoint, or the final gate). A task added mid-run must satisfy it too: give it a dependant on the path to its wave's gate, or run `plan-state waves`.
+    - **18e, a held-back task says why.** A task whose `wave` is later than the latest wave among its dependencies (gates not counted; 1 for a root) has a `wave_reason`. In practice every root of a later wave needs one: it is the reason the task waits for the earlier wave's review.
 
-`plan-state check <plan>` (the script beside this file) enforces rules 1–5 and 7–17 and prints one line per violation; rule 6 needs the previous version of the plan and stays with `updating-dag-plans`. `plan-state round` counts a task's fix rounds against the cap of 3 (rule 15). `plan-state render` draws the mermaid block below and `plan-state tree` prints the ASCII tree, so both follow this spec exactly.
+Rules #7–#18 use the same refusal-message format as rules 1–6.
+
+`plan-state check <plan>` (the script beside this file) enforces rules 1–5 and 7–18 and prints one line per violation; rule 6 needs the previous version of the plan and stays with `updating-dag-plans`. `plan-state round` counts a task's fix rounds against the cap of 3 (rule 15). `plan-state render` draws the mermaid block below and `plan-state tree` prints the ASCII tree, so both follow this spec exactly.
+
+## Checkpoint waves
+
+Opt-in. A plan normally runs on one branch and ships as one merge request, so review starts only when every task is done. Checkpoint waves cut that plan into 2 to 4 merge requests while it runs, under one pre-execution audit (gate 2). A plan with no wave fields behaves exactly as it always has.
+
+- **Wave:** a set of tasks worth reviewing alone. It builds, its tests pass, and it leaves the target branch working.
+- **Checkpoint task** (`checkpoint: true`): ends every wave but the last. It runs the wave's gate and writes only its own record.
+- **Final gate task** (`final_gate: true`): ends the last wave. The plan branch itself carries that wave.
+- **Cut:** the commit that marks a checkpoint task `done`. The wave's branch starts there.
+
+When to use it, and the gate rules a checkpoint task's body must carry, are in `writing-dag-plans` §Checkpoint waves.
+
+Fields:
+
+```yaml
+# plan frontmatter
+target_branch: main                 # REQUIRED in a wave plan. The branch the wave merge requests target.
+wave_branch: feat/x-wave-{n}        # OPTIONAL. Name of wave n's branch. Default: <current branch>-wave-{n}.
+pause_at_checkpoint: false          # OPTIONAL. true ends the run after each cut; resume carries on.
+wave_base: 1f3c9e0                  # Written by plan-state set ... running, the first time in a wave plan. Never hand-edited.
+
+# per task
+wave: 2                             # REQUIRED in a wave plan. 1 to 4.
+checkpoint: true                    # OPTIONAL. This task ends its wave and makes the cut.
+final_gate: true                    # OPTIONAL. This task ends the last wave.
+wave_reason: needs wave 1 reviewed  # Needed when the task waits longer than its dependencies require (rule 18e).
+added_after_audit: true             # Written by updating-dag-plans on a task added after gate 2; the scoped audit changes it to `audited`.
+cut_sha: 4b825dc                    # Written by wave-cut on a checkpoint task: the cut. Never hand-edited.
+```
+
+**Barrier edges are written, not computed.** Authors set `wave:` and the two gate markers; `plan-state waves <plan>` writes the edges into `depends_on:`: each gate depends on its wave's sinks (tasks with no dependant in the wave), and each root of the next wave depends on the previous checkpoint. A gate therefore depends on every task in its wave through those sinks. `waves` adds only missing edges, so running it twice changes nothing, and it refuses to add an edge to a task that is `running`, `done`, `failed` or `skipped`. Because the edges are ordinary `depends_on:`, `ready`, rule 4, preflight, the mermaid block and the audit lenses need no change.
+
+**The clean-cut check** (`skills/executing-dag-plans/wave-cut check <plan> <gate-id>`): since the previous cut (`wave_base` for wave 1, the previous checkpoint's `cut_sha` after that), the plan branch's own commits may touch only the wave's declared `files:` (the gate's included), the plan file, and the plan's audit folder (`<plan-dir>/.audit/<plan-file>/`). It walks first-parent history rather than diffing trees, because a tree diff also lists everything a merge brought in. A merge counts only its own edits, such as conflict resolutions, read with `git show --remerge-diff` (git 2.36 or later). Any setup failure exits 2; it never reports clean without having run.
 
 ## Why `files:` is the load-bearing field
 

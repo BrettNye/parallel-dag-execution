@@ -11,6 +11,7 @@ Where `superpowers:subagent-driven-development` dispatches one implementer subag
 - **`writing-dag-plans`** — author a plan with explicit `depends_on` and `files` per task. Enforces file-disjoint parallel branches **and contract coherence** at authoring time via a hard/soft rule set (H1–H11 / S1–S18): refuses compound tasks, missing or absent producers for consumed contracts, and bare spec-pointer acceptance criteria; warns on unanchored cross-cut interfaces and decomposition smells. **S12–S15 ask whether each acceptance criterion can actually fail** — flagging absence assertions that pass on a crash, tautologies, universal claims proved by existential assertions, and criteria that assert a property of the commit rather than of behaviour. **S16 flags a rendered-output change with no task owning its visual verification.** **S17 flags a test-like acceptance criterion with no named test.** **S18 flags a prompt section that reads an input (a field, a list, a placeholder) its reader is never given.** A task can name the test cases that prove it in a `tests:` list.
 - **`executing-dag-plans`** — read a DAG plan, topo-sort, dispatch ready tasks in parallel. Per-task review (two-stage spec→quality, or a merged single-pass review for small/mechanical tasks). Auto-retry-once on `BLOCKED`, one step up: the next model tier, or higher effort for a task already on `opus`. Advances as subagents finish, without waiting for "continue". Before the first dispatch, and on every resume, `plan-state preflight` checks the unfinished tasks' text for path defects (a file the text edits but `files:` omits, a missing file no task creates, a stale line citation); an error halts the run. A task's named tests are checked by `verify-tests` before review: each case must fail on the code as it was when the task started and pass on its last commit, built in throwaway worktrees; a failed check is a fix round. A task whose review still returns ISSUES after 3 fix rounds is marked `failed`. Halt-downstream on failure; let parallel branches finish.
 - **`updating-dag-plans`** — mutate `pending`/`ready` tasks mid-flight. `running`/`done`/`failed`/`skipped` are immutable history.
+- **Checkpoint waves (opt-in)** — one plan and one gate 2, shipped as 2 to 4 merge requests cut while the plan runs. Tasks carry `wave:`; a `checkpoint: true` task ends each wave but the last, and a `final_gate: true` task ends the last. `plan-state waves` writes the barrier edges, rule 18 checks them, and `wave-cut` checks that the wave touched only its declared files, then makes the cut and the wave branch. The plugin hands over at the cut: merge requests are the host repo's business. A plan without wave fields behaves exactly as before. See `plan-format.md` §Checkpoint waves and `docs/examples/two-wave-plan.md`.
 - **`auditing-artifacts`** — audit a spec (gate 1) or a plan (gate 2) by fanning out independent single-concern **lenses in parallel**, then reconciling them into one severity-classified verdict. See below.
 
 ## Parallel lens auditing
@@ -117,10 +118,13 @@ checking the report against the header's declared severity and substrings. Start
 which lenses have no fixture yet. `dag-audit-reconciler` has a separate harness with
 its grading keys held outside the tree it reads.
 
-The four helper scripts have real test suites. Run each with bash:
+The helper scripts have real test suites. Run each with bash:
 
 ```sh
 bash tests/plan-state/plan-state.test.sh                    # plan validation, ready set, status changes, rendering
+bash tests/plan-state/waves.test.sh                         # checkpoint waves: rule 18, waves, waveinfo, cut
+bash tests/plan-state/unchanged.test.sh                     # plans without waves match 0.7.0's output byte for byte
+bash tests/wave-cut/wave-cut.test.sh && bash tests/wave-cut/dry-run.test.sh  # clean-cut check, the cut, resume
 bash tests/resolve-declared-paths/resolve-declared-paths.test.sh
 bash tests/audit-stats/audit-stats.test.sh                  # per-lens counts over reconciler reports
 bash tests/commit-safe/concurrent-commit.test.sh && bash tests/commit-safe/stale-lock.test.sh
@@ -129,7 +133,7 @@ bash tests/commit-safe/concurrent-commit.test.sh && bash tests/commit-safe/stale
 `skills/writing-dag-plans/plan-state` does the plan bookkeeping that has one right
 answer: structural validation, the ready set, status changes with the failure
 cascade, the pre-dispatch path check (`preflight`), the review-round count (`round`),
-the mermaid block and the ASCII tree. The skills call it instead of doing
+the checkpoint-wave barrier edges (`waves`), the mermaid block and the ASCII tree. The skills call it instead of doing
 that work in the model.
 
 ## Composition with superpowers
